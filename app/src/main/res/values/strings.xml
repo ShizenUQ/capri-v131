@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CapriCore</string>
+    <string name="overlay_channel_name">Capri Floating Companion</string>
+    <string name="overlay_channel_desc">Keeps Capri active as an interactive overlay companion and voice service.</string>
+    <string name="timer_channel_name">Capri Timers &amp; Reminders</string>
+    <string name="notif_listener_label">CapriCore Media Awareness</string>
+</resources>

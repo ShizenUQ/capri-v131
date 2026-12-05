@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.CapriCore" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="android:windowBackground">#090C11</item>
+        <item name="android:statusBarColor">#090C11</item>
+        <item name="android:navigationBarColor">#090C11</item>
+        <item name="colorPrimary">#68EEFF</item>
+        <item name="colorPrimaryDark">#090C11</item>
+        <item name="colorAccent">#FF003D</item>
+    </style>
+</resources>

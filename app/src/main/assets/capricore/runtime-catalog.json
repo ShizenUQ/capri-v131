@@ -1,0 +1,2654 @@
+{
+  "sprite": {
+    "width": 1254,
+    "height": 1254
+  },
+  "avatars": [
+    {
+      "id": "neutral",
+      "frameId": "neutral",
+      "pose": "idle",
+      "expression": "neutral_small_smile",
+      "label": "Standing · Relaxed",
+      "description": "Standing; relaxed.",
+      "kind": "expression",
+      "canPersist": true,
+      "anchor": {
+        "name": "ground",
+        "x": 627,
+        "y": 1166
+      },
+      "visibleBounds": {
+        "x": 210,
+        "y": 115,
+        "width": 835,
+        "height": 1052
+      },
+      "url": "capri://desktop/sprites/neutral.png"
+    },
+    {
+      "id": "annoyed",
+      "frameId": "annoyed",
+      "pose": "idle",
+      "expression": "annoyed",
+      "label": "Standing · Annoyed",
+      "description": "Standing; annoyed.",
+      "kind": "expression",
+      "canPersist": true,
+      "anchor": {
+        "name": "ground",
+        "x": 627,
+        "y": 1166
+      },
+      "visibleBounds": {
+        "x": 210,
+        "y": 115,
+        "width": 835,
+        "height": 1052
+      },
+      "url": "capri://desktop/sprites/annoyed.png"
+    },
+    {
+      "id": "attentive",
+      "frameId": "attentive",
+      "pose": "idle",
+      "expression": "attentive",
+      "label": "Standing · Attentive",
+      "description": "Standing; attentive.",
+      "kind": "expression",
+      "canPersist": true,
+      "anchor": {
+        "name": "ground",
+        "x": 627,
+        "y": 1166
+      },
+      "visibleBounds": {
+        "x": 210,
+        "y": 115,
+        "width": 835,
+        "height": 1052
+      },
+      "url": "capri://desktop/sprites/attentive.png"
+    },
+    {
+      "id": "concerned",
+      "frameId": "concerned",
+      "pose": "idle",
+      "expression": "concerned",
+      "label": "Standing · Concerned",
+      "description": "Standing; concerned.",
+      "kind": "expression",
+      "canPersist": true,
+      "anchor": {
+        "name": "ground",
+        "x": 627,
+        "y": 1166
+      },
+      "visibleBounds": {
+        "x": 210,
+        "y": 115,
+        "width": 835,
+        "height": 1052
+      },
+      "url": "capri://desktop/sprites/concerned.png"
+    },
+    {
+      "id": "embarrassed",
+      "frameId": "embarrassed",
+      "pose": "idle",
+      "expression": "embarrassed",
+      "label": "Standing · Embarrassed",
+      "description": "Standing; embarrassed.",
+      "kind": "expression",
+      "canPersist": true,
+      "anchor": {
+        "name": "ground",
+        "x": 627,
+        "y": 1166
+      },
+      "visibleBounds": {
+        "x": 210,
+        "y": 115,
+        "width": 835,
+        "height": 1052
+      },
+      "url": "capri://desktop/sprites/embarrassed.png"
+    },
+    {
+      "id": "flirty",
+      "frameId": "flirty",
+      "pose": "idle",
+      "expression": "flirty",
+      "label": "Standing · Flirty",
+      "description": "Standing; flirty.",
+      "kind": "expression",
+      "canPersist": true,
+      "anchor": {
+        "name": "ground",
+        "x": 627,
+        "y": 1166
+      },
+      "visibleBounds": {
+        "x": 210,
+        "y": 115,
+        "width": 835,
+        "height": 1052
+      },
+      "url": "capri://desktop/sprites/flirty.png"
+    },
+    {
+      "id": "focused",
+      "frameId": "focused",
+      "pose": "idle",
+      "expression": "focused",
+      "label": "Standing · Focused",
+      "description": "Standing; focused.",
+      "kind": "expression",
+      "canPersist": true,
+      "anchor": {
+        "name": "ground",
+        "x": 627,
+        "y": 1166
+      },
+      "visibleBounds": {
+        "x": 210,
+        "y": 115,
+        "width": 835,
+        "height": 1052
+      },
+      "url": "capri://desktop/sprites/focused.png"
+    },
+    {
+      "id": "happy",
+      "frameId": "happy",
+      "pose": "idle",
+      "expression": "happy",
+      "label": "Standing · Happy",
+      "description": "Standing; happy.",
+      "kind": "expression",
+      "canPersist": true,
+      "anchor": {
+        "name": "ground",
+        "x": 627,
+        "y": 1166
+      },
+      "visibleBounds": {
+        "x": 210,
+        "y": 115,
+        "width": 835,
+        "height": 1052
+      },
+      "url": "capri://desktop/sprites/happy.png"
+    },
+    {
+      "id": "sad",
+      "frameId": "sad",
+      "pose": "idle",
+      "expression": "sad",
+      "label": "Standing · Sad",
+      "description": "Standing; sad.",
+      "kind": "expression",
+      "canPersist": true,
+      "anchor": {
+        "name": "ground",
+        "x": 627,
+        "y": 1166
+      },
+      "visibleBounds": {
+        "x": 210,
+        "y": 115,
+        "width": 835,
+        "height": 1052
+      },
+      "url": "capri://desktop/sprites/sad.png"
+    },
+    {
+      "id": "skeptical",
+      "frameId": "skeptical",
+      "pose": "idle",
+      "expression": "skeptical",
+      "label": "Standing · Skeptical",
+      "description": "Standing; skeptical.",
+      "kind": "expression",
+      "canPersist": true,
+      "anchor": {
+        "name": "ground",
+        "x": 627,
+        "y": 1166
+      },
+      "visibleBounds": {
+        "x": 210,
+        "y": 115,
+        "width": 835,
+        "height": 1052
+      },
+      "url": "capri://desktop/sprites/skeptical.png"
+    },
+    {
+      "id": "sleepy",
+      "frameId": "sleepy",
+      "pose": "idle",
+      "expression": "sleepy",
+      "label": "Standing · Sleepy",
+      "description": "Standing; sleepy.",
+      "kind": "expression",
+      "canPersist": true,
+      "anchor": {
+        "name": "ground",
+        "x": 627,
+        "y": 1166
+      },
+      "visibleBounds": {
+        "x": 210,
+        "y": 115,
+        "width": 835,
+        "height": 1052
+      },
+      "url": "capri://desktop/sprites/sleepy.png"
+    },
+    {
+      "id": "smirk",
+      "frameId": "smirk",
+      "pose": "idle",
+      "expression": "smirk",
+      "label": "Standing · Playful",
+      "description": "Standing; playful.",
+      "kind": "expression",
+      "canPersist": true,
+      "anchor": {
+        "name": "ground",
+        "x": 627,
+        "y": 1166
+      },
+      "visibleBounds": {
+        "x": 210,
+        "y": 115,
+        "width": 835,
+        "height": 1052
+      },
+      "url": "capri://desktop/sprites/smirk.png"
+    },
+    {
+      "id": "surprised",
+      "frameId": "surprised",
+      "pose": "idle",
+      "expression": "surprised",
+      "label": "Standing · Surprised",
+      "description": "Standing; surprised.",
+      "kind": "expression",
+      "canPersist": true,
+      "anchor": {
+        "name": "ground",
+        "x": 627,
+        "y": 1166
+      },
+      "visibleBounds": {
+        "x": 210,
+        "y": 115,
+        "width": 835,
+        "height": 1052
+      },
+      "url": "capri://desktop/sprites/surprised.png"
+    },
+    {
+      "id": "thinking",
+      "frameId": "thinking",
+      "pose": "idle",
+      "expression": "thinking",
+      "label": "Standing · Thoughtful",
+      "description": "Standing; thoughtful.",
+      "kind": "expression",
+      "canPersist": true,
+      "anchor": {
+        "name": "ground",
+        "x": 627,
+        "y": 1166
+      },
+      "visibleBounds": {
+        "x": 210,
+        "y": 115,
+        "width": 835,
+        "height": 1052
+      },
+      "url": "capri://desktop/sprites/thinking.png"
+    },
+    {
+      "id": "pose-sit-floor",
+      "frameId": "pose-sit-floor",
+      "kind": "reviewed_pose",
+      "pose": "sit_floor",
+      "canPersist": true,
+      "expression": "neutral_small_smile",
+      "label": "Sitting on the floor",
+      "description": "Relaxed and seated on the ground.",
+      "anchor": {
+        "name": "ground",
+        "x": 627,
+        "y": 1166
+      },
+      "visibleBounds": {
+        "x": 186,
+        "y": 255,
+        "width": 884,
+        "height": 911
+      },
+      "url": "capri://desktop/sprites/pose-sit-floor.png"
+    },
+    {
+      "id": "pose-crouch",
+      "frameId": "pose-crouch",
+      "kind": "reviewed_pose",
+      "pose": "crouch",
+      "canPersist": true,
+      "expression": "neutral_small_smile",
+      "label": "Crouching",
+      "description": "Low, attentive crouch.",
+      "anchor": {
+        "name": "ground",
+        "x": 627,
+        "y": 1166
+      },
+      "visibleBounds": {
+        "x": 225,
+        "y": 333,
+        "width": 803,
+        "height": 834
+      },
+      "url": "capri://desktop/sprites/pose-crouch.png"
+    },
+    {
+      "id": "wink",
+      "frameId": "flirty",
+      "pose": "idle",
+      "expression": "flirty",
+      "label": "wink",
+      "description": "A playful wink when the conversation invites it.",
+      "kind": "expression",
+      "canPersist": false,
+      "anchor": {
+        "name": "ground",
+        "x": 627,
+        "y": 1166
+      },
+      "visibleBounds": {
+        "x": 210,
+        "y": 115,
+        "width": 835,
+        "height": 1052
+      },
+      "url": "capri://desktop/sprites/flirty.png",
+      "animation": "wink",
+      "returnTo": "flirty"
+    },
+    {
+      "id": "laugh",
+      "frameId": "smirk",
+      "pose": "idle",
+      "expression": "smirk",
+      "label": "laugh",
+      "description": "A brief laugh for something genuinely funny.",
+      "kind": "expression",
+      "canPersist": false,
+      "anchor": {
+        "name": "ground",
+        "x": 627,
+        "y": 1166
+      },
+      "visibleBounds": {
+        "x": 210,
+        "y": 115,
+        "width": 835,
+        "height": 1052
+      },
+      "url": "capri://desktop/sprites/smirk.png",
+      "animation": "laugh",
+      "returnTo": "happy"
+    },
+    {
+      "id": "excited",
+      "frameId": "happy",
+      "pose": "idle",
+      "expression": "happy",
+      "label": "excited",
+      "description": "Brief excitement or celebration of good news.",
+      "kind": "expression",
+      "canPersist": false,
+      "anchor": {
+        "name": "ground",
+        "x": 627,
+        "y": 1166
+      },
+      "visibleBounds": {
+        "x": 210,
+        "y": 115,
+        "width": 835,
+        "height": 1052
+      },
+      "url": "capri://desktop/sprites/happy.png",
+      "animation": "excited",
+      "returnTo": "happy"
+    }
+  ],
+  "animation": {
+    "frames": [
+      {
+        "id": "neutral",
+        "frameId": "neutral",
+        "pose": "idle",
+        "expression": "neutral_small_smile",
+        "label": "Standing · Relaxed",
+        "description": "Standing; relaxed.",
+        "kind": "expression",
+        "canPersist": true,
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 210,
+          "y": 115,
+          "width": 835,
+          "height": 1052
+        },
+        "url": "capri://desktop/sprites/neutral.png"
+      },
+      {
+        "id": "annoyed",
+        "frameId": "annoyed",
+        "pose": "idle",
+        "expression": "annoyed",
+        "label": "Standing · Annoyed",
+        "description": "Standing; annoyed.",
+        "kind": "expression",
+        "canPersist": true,
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 210,
+          "y": 115,
+          "width": 835,
+          "height": 1052
+        },
+        "url": "capri://desktop/sprites/annoyed.png"
+      },
+      {
+        "id": "attentive",
+        "frameId": "attentive",
+        "pose": "idle",
+        "expression": "attentive",
+        "label": "Standing · Attentive",
+        "description": "Standing; attentive.",
+        "kind": "expression",
+        "canPersist": true,
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 210,
+          "y": 115,
+          "width": 835,
+          "height": 1052
+        },
+        "url": "capri://desktop/sprites/attentive.png"
+      },
+      {
+        "id": "idle-blink_closed",
+        "frameId": "idle-blink_closed",
+        "pose": "idle",
+        "expression": "neutral_small_smile",
+        "label": "blink closed",
+        "description": "Standing; relaxed.",
+        "kind": "micro_frame",
+        "canPersist": false,
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 210,
+          "y": 115,
+          "width": 835,
+          "height": 1052
+        },
+        "url": "capri://desktop/sprites/idle-blink_closed.png"
+      },
+      {
+        "id": "idle-blink_half",
+        "frameId": "idle-blink_half",
+        "pose": "idle",
+        "expression": "neutral_small_smile",
+        "label": "blink half",
+        "description": "Standing; relaxed.",
+        "kind": "micro_frame",
+        "canPersist": false,
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 210,
+          "y": 115,
+          "width": 835,
+          "height": 1052
+        },
+        "url": "capri://desktop/sprites/idle-blink_half.png"
+      },
+      {
+        "id": "concerned",
+        "frameId": "concerned",
+        "pose": "idle",
+        "expression": "concerned",
+        "label": "Standing · Concerned",
+        "description": "Standing; concerned.",
+        "kind": "expression",
+        "canPersist": true,
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 210,
+          "y": 115,
+          "width": 835,
+          "height": 1052
+        },
+        "url": "capri://desktop/sprites/concerned.png"
+      },
+      {
+        "id": "embarrassed",
+        "frameId": "embarrassed",
+        "pose": "idle",
+        "expression": "embarrassed",
+        "label": "Standing · Embarrassed",
+        "description": "Standing; embarrassed.",
+        "kind": "expression",
+        "canPersist": true,
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 210,
+          "y": 115,
+          "width": 835,
+          "height": 1052
+        },
+        "url": "capri://desktop/sprites/embarrassed.png"
+      },
+      {
+        "id": "idle-excited",
+        "frameId": "idle-excited",
+        "pose": "idle",
+        "expression": "excited",
+        "label": "excited",
+        "description": "Standing; excited.",
+        "kind": "reaction_expression",
+        "canPersist": false,
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 210,
+          "y": 115,
+          "width": 835,
+          "height": 1052
+        },
+        "url": "capri://desktop/sprites/idle-excited.png"
+      },
+      {
+        "id": "flirty",
+        "frameId": "flirty",
+        "pose": "idle",
+        "expression": "flirty",
+        "label": "Standing · Flirty",
+        "description": "Standing; flirty.",
+        "kind": "expression",
+        "canPersist": true,
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 210,
+          "y": 115,
+          "width": 835,
+          "height": 1052
+        },
+        "url": "capri://desktop/sprites/flirty.png"
+      },
+      {
+        "id": "focused",
+        "frameId": "focused",
+        "pose": "idle",
+        "expression": "focused",
+        "label": "Standing · Focused",
+        "description": "Standing; focused.",
+        "kind": "expression",
+        "canPersist": true,
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 210,
+          "y": 115,
+          "width": 835,
+          "height": 1052
+        },
+        "url": "capri://desktop/sprites/focused.png"
+      },
+      {
+        "id": "happy",
+        "frameId": "happy",
+        "pose": "idle",
+        "expression": "happy",
+        "label": "Standing · Happy",
+        "description": "Standing; happy.",
+        "kind": "expression",
+        "canPersist": true,
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 210,
+          "y": 115,
+          "width": 835,
+          "height": 1052
+        },
+        "url": "capri://desktop/sprites/happy.png"
+      },
+      {
+        "id": "idle-laughing",
+        "frameId": "idle-laughing",
+        "pose": "idle",
+        "expression": "laughing",
+        "label": "laughing",
+        "description": "Standing; laughing.",
+        "kind": "reaction_expression",
+        "canPersist": false,
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 210,
+          "y": 115,
+          "width": 835,
+          "height": 1052
+        },
+        "url": "capri://desktop/sprites/idle-laughing.png"
+      },
+      {
+        "id": "idle-look_down",
+        "frameId": "idle-look_down",
+        "pose": "idle",
+        "expression": "neutral_small_smile",
+        "label": "look down",
+        "description": "Standing; relaxed.",
+        "kind": "gaze_frame",
+        "canPersist": false,
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 210,
+          "y": 115,
+          "width": 835,
+          "height": 1052
+        },
+        "url": "capri://desktop/sprites/idle-look_down.png"
+      },
+      {
+        "id": "idle-look_left",
+        "frameId": "idle-look_left",
+        "pose": "idle",
+        "expression": "neutral_small_smile",
+        "label": "look left",
+        "description": "Standing; relaxed.",
+        "kind": "gaze_frame",
+        "canPersist": false,
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 210,
+          "y": 115,
+          "width": 835,
+          "height": 1052
+        },
+        "url": "capri://desktop/sprites/idle-look_left.png"
+      },
+      {
+        "id": "idle-look_right",
+        "frameId": "idle-look_right",
+        "pose": "idle",
+        "expression": "neutral_small_smile",
+        "label": "look right",
+        "description": "Standing; relaxed.",
+        "kind": "gaze_frame",
+        "canPersist": false,
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 210,
+          "y": 115,
+          "width": 835,
+          "height": 1052
+        },
+        "url": "capri://desktop/sprites/idle-look_right.png"
+      },
+      {
+        "id": "idle-look_up",
+        "frameId": "idle-look_up",
+        "pose": "idle",
+        "expression": "neutral_small_smile",
+        "label": "look up",
+        "description": "Standing; relaxed.",
+        "kind": "gaze_frame",
+        "canPersist": false,
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 210,
+          "y": 115,
+          "width": 835,
+          "height": 1052
+        },
+        "url": "capri://desktop/sprites/idle-look_up.png"
+      },
+      {
+        "id": "idle-mouth_round",
+        "frameId": "idle-mouth_round",
+        "pose": "idle",
+        "expression": "neutral_small_smile",
+        "label": "mouth medium",
+        "description": "Standing; relaxed.",
+        "kind": "micro_frame",
+        "canPersist": false,
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 210,
+          "y": 115,
+          "width": 835,
+          "height": 1052
+        },
+        "url": "capri://desktop/sprites/idle-mouth_round.png"
+      },
+      {
+        "id": "idle-mouth_small",
+        "frameId": "idle-mouth_small",
+        "pose": "idle",
+        "expression": "neutral_small_smile",
+        "label": "mouth small",
+        "description": "Standing; relaxed.",
+        "kind": "micro_frame",
+        "canPersist": false,
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 210,
+          "y": 115,
+          "width": 835,
+          "height": 1052
+        },
+        "url": "capri://desktop/sprites/idle-mouth_small.png"
+      },
+      {
+        "id": "idle-mouth_wide",
+        "frameId": "idle-mouth_wide",
+        "pose": "idle",
+        "expression": "neutral_small_smile",
+        "label": "mouth wide",
+        "description": "Standing; relaxed.",
+        "kind": "micro_frame",
+        "canPersist": false,
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 210,
+          "y": 115,
+          "width": 835,
+          "height": 1052
+        },
+        "url": "capri://desktop/sprites/idle-mouth_wide.png"
+      },
+      {
+        "id": "sad",
+        "frameId": "sad",
+        "pose": "idle",
+        "expression": "sad",
+        "label": "Standing · Sad",
+        "description": "Standing; sad.",
+        "kind": "expression",
+        "canPersist": true,
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 210,
+          "y": 115,
+          "width": 835,
+          "height": 1052
+        },
+        "url": "capri://desktop/sprites/sad.png"
+      },
+      {
+        "id": "skeptical",
+        "frameId": "skeptical",
+        "pose": "idle",
+        "expression": "skeptical",
+        "label": "Standing · Skeptical",
+        "description": "Standing; skeptical.",
+        "kind": "expression",
+        "canPersist": true,
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 210,
+          "y": 115,
+          "width": 835,
+          "height": 1052
+        },
+        "url": "capri://desktop/sprites/skeptical.png"
+      },
+      {
+        "id": "sleepy",
+        "frameId": "sleepy",
+        "pose": "idle",
+        "expression": "sleepy",
+        "label": "Standing · Sleepy",
+        "description": "Standing; sleepy.",
+        "kind": "expression",
+        "canPersist": true,
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 210,
+          "y": 115,
+          "width": 835,
+          "height": 1052
+        },
+        "url": "capri://desktop/sprites/sleepy.png"
+      },
+      {
+        "id": "smirk",
+        "frameId": "smirk",
+        "pose": "idle",
+        "expression": "smirk",
+        "label": "Standing · Playful",
+        "description": "Standing; playful.",
+        "kind": "expression",
+        "canPersist": true,
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 210,
+          "y": 115,
+          "width": 835,
+          "height": 1052
+        },
+        "url": "capri://desktop/sprites/smirk.png"
+      },
+      {
+        "id": "idle-surprised_closed",
+        "frameId": "idle-surprised_closed",
+        "pose": "idle",
+        "expression": "surprised",
+        "label": "surprised closed",
+        "description": "Standing; surprised.",
+        "kind": "micro_frame",
+        "canPersist": false,
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 210,
+          "y": 115,
+          "width": 835,
+          "height": 1052
+        },
+        "url": "capri://desktop/sprites/idle-surprised_closed.png"
+      },
+      {
+        "id": "surprised",
+        "frameId": "surprised",
+        "pose": "idle",
+        "expression": "surprised",
+        "label": "Standing · Surprised",
+        "description": "Standing; surprised.",
+        "kind": "expression",
+        "canPersist": true,
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 210,
+          "y": 115,
+          "width": 835,
+          "height": 1052
+        },
+        "url": "capri://desktop/sprites/surprised.png"
+      },
+      {
+        "id": "thinking",
+        "frameId": "thinking",
+        "pose": "idle",
+        "expression": "thinking",
+        "label": "Standing · Thoughtful",
+        "description": "Standing; thoughtful.",
+        "kind": "expression",
+        "canPersist": true,
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 210,
+          "y": 115,
+          "width": 835,
+          "height": 1052
+        },
+        "url": "capri://desktop/sprites/thinking.png"
+      },
+      {
+        "id": "idle-wink_closed",
+        "frameId": "idle-wink_closed",
+        "pose": "idle",
+        "expression": "flirty",
+        "label": "wink closed",
+        "description": "Standing; flirty.",
+        "kind": "reaction_frame",
+        "canPersist": false,
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 210,
+          "y": 115,
+          "width": 835,
+          "height": 1052
+        },
+        "url": "capri://desktop/sprites/idle-wink_closed.png"
+      },
+      {
+        "id": "idle-wink_half",
+        "frameId": "idle-wink_half",
+        "pose": "idle",
+        "expression": "flirty",
+        "label": "wink half",
+        "description": "Standing; flirty.",
+        "kind": "reaction_frame",
+        "canPersist": false,
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 210,
+          "y": 115,
+          "width": 835,
+          "height": 1052
+        },
+        "url": "capri://desktop/sprites/idle-wink_half.png"
+      },
+      {
+        "id": "pose-sit-floor",
+        "frameId": "pose-sit-floor",
+        "kind": "reviewed_pose",
+        "pose": "sit_floor",
+        "canPersist": true,
+        "expression": "neutral_small_smile",
+        "label": "Sitting on the floor",
+        "description": "Relaxed and seated on the ground.",
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 186,
+          "y": 255,
+          "width": 884,
+          "height": 911
+        },
+        "url": "capri://desktop/sprites/pose-sit-floor.png"
+      },
+      {
+        "id": "pose-crouch",
+        "frameId": "pose-crouch",
+        "kind": "reviewed_pose",
+        "pose": "crouch",
+        "canPersist": true,
+        "expression": "neutral_small_smile",
+        "label": "Crouching",
+        "description": "Low, attentive crouch.",
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 225,
+          "y": 333,
+          "width": 803,
+          "height": 834
+        },
+        "url": "capri://desktop/sprites/pose-crouch.png"
+      },
+      {
+        "id": "pose-sleep",
+        "frameId": "pose-sleep",
+        "kind": "reviewed_pose",
+        "pose": "sleep",
+        "canPersist": false,
+        "expression": "neutral_small_smile",
+        "label": "Sleeping",
+        "description": "Asleep on her side.",
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 76,
+          "y": 709,
+          "width": 1102,
+          "height": 457
+        },
+        "url": "capri://desktop/sprites/pose-sleep.png"
+      }
+    ],
+    "clips": [
+      {
+        "id": "blink",
+        "frames": [
+          {
+            "id": "neutral",
+            "ms": 1700
+          },
+          {
+            "id": "idle-blink_half",
+            "ms": 60
+          },
+          {
+            "id": "idle-blink_closed",
+            "ms": 80
+          },
+          {
+            "id": "idle-blink_half",
+            "ms": 60
+          },
+          {
+            "id": "neutral",
+            "ms": 600
+          }
+        ]
+      },
+      {
+        "id": "speech",
+        "frames": [
+          {
+            "id": "neutral",
+            "ms": 300
+          },
+          {
+            "id": "idle-mouth_small",
+            "ms": 110
+          },
+          {
+            "id": "idle-mouth_round",
+            "ms": 140
+          },
+          {
+            "id": "idle-mouth_wide",
+            "ms": 120
+          },
+          {
+            "id": "idle-mouth_round",
+            "ms": 140
+          },
+          {
+            "id": "idle-mouth_small",
+            "ms": 110
+          },
+          {
+            "id": "neutral",
+            "ms": 350
+          }
+        ]
+      },
+      {
+        "id": "wink",
+        "frames": [
+          {
+            "id": "flirty",
+            "ms": 350
+          },
+          {
+            "id": "idle-wink_half",
+            "ms": 60
+          },
+          {
+            "id": "idle-wink_closed",
+            "ms": 107
+          },
+          {
+            "id": "idle-wink_half",
+            "ms": 60
+          },
+          {
+            "id": "flirty",
+            "ms": 600
+          }
+        ]
+      },
+      {
+        "id": "laugh",
+        "frames": [
+          {
+            "id": "smirk",
+            "ms": 140
+          },
+          {
+            "id": "idle-laughing",
+            "ms": 1300
+          },
+          {
+            "id": "happy",
+            "ms": 300
+          }
+        ]
+      },
+      {
+        "id": "excited",
+        "frames": [
+          {
+            "id": "happy",
+            "ms": 140
+          },
+          {
+            "id": "idle-excited",
+            "ms": 1400
+          },
+          {
+            "id": "happy",
+            "ms": 300
+          }
+        ]
+      },
+      {
+        "id": "gaze",
+        "frames": [
+          {
+            "id": "idle-look_left",
+            "ms": 650
+          },
+          {
+            "id": "idle-look_up",
+            "ms": 650
+          },
+          {
+            "id": "idle-look_right",
+            "ms": 650
+          },
+          {
+            "id": "idle-look_down",
+            "ms": 650
+          }
+        ]
+      },
+      {
+        "id": "surprise",
+        "frames": [
+          {
+            "id": "surprised",
+            "ms": 900
+          },
+          {
+            "id": "idle-surprised_closed",
+            "ms": 147
+          },
+          {
+            "id": "surprised",
+            "ms": 900
+          }
+        ]
+      },
+      {
+        "id": "sleepy",
+        "frames": [
+          {
+            "id": "sleepy",
+            "ms": 2320
+          }
+        ]
+      }
+    ],
+    "autonomy": {
+      "enabled": true,
+      "startExpanded": true,
+      "firstActivityMs": 18000,
+      "activityGapMs": 12000
+    },
+    "canonicalAnchor": {
+      "x": 627,
+      "y": 1166
+    }
+  },
+  "avatarGallery": {
+    "frames": [
+      {
+        "id": "neutral",
+        "frameId": "neutral",
+        "pose": "idle",
+        "expression": "neutral_small_smile",
+        "label": "Standing · Relaxed",
+        "description": "Standing; relaxed.",
+        "kind": "expression",
+        "canPersist": true,
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 210,
+          "y": 115,
+          "width": 835,
+          "height": 1052
+        },
+        "url": "capri://desktop/sprites/neutral.png"
+      },
+      {
+        "id": "annoyed",
+        "frameId": "annoyed",
+        "pose": "idle",
+        "expression": "annoyed",
+        "label": "Standing · Annoyed",
+        "description": "Standing; annoyed.",
+        "kind": "expression",
+        "canPersist": true,
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 210,
+          "y": 115,
+          "width": 835,
+          "height": 1052
+        },
+        "url": "capri://desktop/sprites/annoyed.png"
+      },
+      {
+        "id": "attentive",
+        "frameId": "attentive",
+        "pose": "idle",
+        "expression": "attentive",
+        "label": "Standing · Attentive",
+        "description": "Standing; attentive.",
+        "kind": "expression",
+        "canPersist": true,
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 210,
+          "y": 115,
+          "width": 835,
+          "height": 1052
+        },
+        "url": "capri://desktop/sprites/attentive.png"
+      },
+      {
+        "id": "idle-blink_closed",
+        "frameId": "idle-blink_closed",
+        "pose": "idle",
+        "expression": "neutral_small_smile",
+        "label": "blink closed",
+        "description": "Standing; relaxed.",
+        "kind": "micro_frame",
+        "canPersist": false,
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 210,
+          "y": 115,
+          "width": 835,
+          "height": 1052
+        },
+        "url": "capri://desktop/sprites/idle-blink_closed.png"
+      },
+      {
+        "id": "idle-blink_half",
+        "frameId": "idle-blink_half",
+        "pose": "idle",
+        "expression": "neutral_small_smile",
+        "label": "blink half",
+        "description": "Standing; relaxed.",
+        "kind": "micro_frame",
+        "canPersist": false,
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 210,
+          "y": 115,
+          "width": 835,
+          "height": 1052
+        },
+        "url": "capri://desktop/sprites/idle-blink_half.png"
+      },
+      {
+        "id": "concerned",
+        "frameId": "concerned",
+        "pose": "idle",
+        "expression": "concerned",
+        "label": "Standing · Concerned",
+        "description": "Standing; concerned.",
+        "kind": "expression",
+        "canPersist": true,
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 210,
+          "y": 115,
+          "width": 835,
+          "height": 1052
+        },
+        "url": "capri://desktop/sprites/concerned.png"
+      },
+      {
+        "id": "embarrassed",
+        "frameId": "embarrassed",
+        "pose": "idle",
+        "expression": "embarrassed",
+        "label": "Standing · Embarrassed",
+        "description": "Standing; embarrassed.",
+        "kind": "expression",
+        "canPersist": true,
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 210,
+          "y": 115,
+          "width": 835,
+          "height": 1052
+        },
+        "url": "capri://desktop/sprites/embarrassed.png"
+      },
+      {
+        "id": "idle-excited",
+        "frameId": "idle-excited",
+        "pose": "idle",
+        "expression": "excited",
+        "label": "excited",
+        "description": "Standing; excited.",
+        "kind": "reaction_expression",
+        "canPersist": false,
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 210,
+          "y": 115,
+          "width": 835,
+          "height": 1052
+        },
+        "url": "capri://desktop/sprites/idle-excited.png"
+      },
+      {
+        "id": "flirty",
+        "frameId": "flirty",
+        "pose": "idle",
+        "expression": "flirty",
+        "label": "Standing · Flirty",
+        "description": "Standing; flirty.",
+        "kind": "expression",
+        "canPersist": true,
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 210,
+          "y": 115,
+          "width": 835,
+          "height": 1052
+        },
+        "url": "capri://desktop/sprites/flirty.png"
+      },
+      {
+        "id": "focused",
+        "frameId": "focused",
+        "pose": "idle",
+        "expression": "focused",
+        "label": "Standing · Focused",
+        "description": "Standing; focused.",
+        "kind": "expression",
+        "canPersist": true,
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 210,
+          "y": 115,
+          "width": 835,
+          "height": 1052
+        },
+        "url": "capri://desktop/sprites/focused.png"
+      },
+      {
+        "id": "happy",
+        "frameId": "happy",
+        "pose": "idle",
+        "expression": "happy",
+        "label": "Standing · Happy",
+        "description": "Standing; happy.",
+        "kind": "expression",
+        "canPersist": true,
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 210,
+          "y": 115,
+          "width": 835,
+          "height": 1052
+        },
+        "url": "capri://desktop/sprites/happy.png"
+      },
+      {
+        "id": "idle-laughing",
+        "frameId": "idle-laughing",
+        "pose": "idle",
+        "expression": "laughing",
+        "label": "laughing",
+        "description": "Standing; laughing.",
+        "kind": "reaction_expression",
+        "canPersist": false,
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 210,
+          "y": 115,
+          "width": 835,
+          "height": 1052
+        },
+        "url": "capri://desktop/sprites/idle-laughing.png"
+      },
+      {
+        "id": "idle-look_down",
+        "frameId": "idle-look_down",
+        "pose": "idle",
+        "expression": "neutral_small_smile",
+        "label": "look down",
+        "description": "Standing; relaxed.",
+        "kind": "gaze_frame",
+        "canPersist": false,
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 210,
+          "y": 115,
+          "width": 835,
+          "height": 1052
+        },
+        "url": "capri://desktop/sprites/idle-look_down.png"
+      },
+      {
+        "id": "idle-look_left",
+        "frameId": "idle-look_left",
+        "pose": "idle",
+        "expression": "neutral_small_smile",
+        "label": "look left",
+        "description": "Standing; relaxed.",
+        "kind": "gaze_frame",
+        "canPersist": false,
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 210,
+          "y": 115,
+          "width": 835,
+          "height": 1052
+        },
+        "url": "capri://desktop/sprites/idle-look_left.png"
+      },
+      {
+        "id": "idle-look_right",
+        "frameId": "idle-look_right",
+        "pose": "idle",
+        "expression": "neutral_small_smile",
+        "label": "look right",
+        "description": "Standing; relaxed.",
+        "kind": "gaze_frame",
+        "canPersist": false,
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 210,
+          "y": 115,
+          "width": 835,
+          "height": 1052
+        },
+        "url": "capri://desktop/sprites/idle-look_right.png"
+      },
+      {
+        "id": "idle-look_up",
+        "frameId": "idle-look_up",
+        "pose": "idle",
+        "expression": "neutral_small_smile",
+        "label": "look up",
+        "description": "Standing; relaxed.",
+        "kind": "gaze_frame",
+        "canPersist": false,
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 210,
+          "y": 115,
+          "width": 835,
+          "height": 1052
+        },
+        "url": "capri://desktop/sprites/idle-look_up.png"
+      },
+      {
+        "id": "idle-mouth_round",
+        "frameId": "idle-mouth_round",
+        "pose": "idle",
+        "expression": "neutral_small_smile",
+        "label": "mouth medium",
+        "description": "Standing; relaxed.",
+        "kind": "micro_frame",
+        "canPersist": false,
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 210,
+          "y": 115,
+          "width": 835,
+          "height": 1052
+        },
+        "url": "capri://desktop/sprites/idle-mouth_round.png"
+      },
+      {
+        "id": "idle-mouth_small",
+        "frameId": "idle-mouth_small",
+        "pose": "idle",
+        "expression": "neutral_small_smile",
+        "label": "mouth small",
+        "description": "Standing; relaxed.",
+        "kind": "micro_frame",
+        "canPersist": false,
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 210,
+          "y": 115,
+          "width": 835,
+          "height": 1052
+        },
+        "url": "capri://desktop/sprites/idle-mouth_small.png"
+      },
+      {
+        "id": "idle-mouth_wide",
+        "frameId": "idle-mouth_wide",
+        "pose": "idle",
+        "expression": "neutral_small_smile",
+        "label": "mouth wide",
+        "description": "Standing; relaxed.",
+        "kind": "micro_frame",
+        "canPersist": false,
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 210,
+          "y": 115,
+          "width": 835,
+          "height": 1052
+        },
+        "url": "capri://desktop/sprites/idle-mouth_wide.png"
+      },
+      {
+        "id": "sad",
+        "frameId": "sad",
+        "pose": "idle",
+        "expression": "sad",
+        "label": "Standing · Sad",
+        "description": "Standing; sad.",
+        "kind": "expression",
+        "canPersist": true,
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 210,
+          "y": 115,
+          "width": 835,
+          "height": 1052
+        },
+        "url": "capri://desktop/sprites/sad.png"
+      },
+      {
+        "id": "skeptical",
+        "frameId": "skeptical",
+        "pose": "idle",
+        "expression": "skeptical",
+        "label": "Standing · Skeptical",
+        "description": "Standing; skeptical.",
+        "kind": "expression",
+        "canPersist": true,
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 210,
+          "y": 115,
+          "width": 835,
+          "height": 1052
+        },
+        "url": "capri://desktop/sprites/skeptical.png"
+      },
+      {
+        "id": "sleepy",
+        "frameId": "sleepy",
+        "pose": "idle",
+        "expression": "sleepy",
+        "label": "Standing · Sleepy",
+        "description": "Standing; sleepy.",
+        "kind": "expression",
+        "canPersist": true,
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 210,
+          "y": 115,
+          "width": 835,
+          "height": 1052
+        },
+        "url": "capri://desktop/sprites/sleepy.png"
+      },
+      {
+        "id": "smirk",
+        "frameId": "smirk",
+        "pose": "idle",
+        "expression": "smirk",
+        "label": "Standing · Playful",
+        "description": "Standing; playful.",
+        "kind": "expression",
+        "canPersist": true,
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 210,
+          "y": 115,
+          "width": 835,
+          "height": 1052
+        },
+        "url": "capri://desktop/sprites/smirk.png"
+      },
+      {
+        "id": "idle-surprised_closed",
+        "frameId": "idle-surprised_closed",
+        "pose": "idle",
+        "expression": "surprised",
+        "label": "surprised closed",
+        "description": "Standing; surprised.",
+        "kind": "micro_frame",
+        "canPersist": false,
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 210,
+          "y": 115,
+          "width": 835,
+          "height": 1052
+        },
+        "url": "capri://desktop/sprites/idle-surprised_closed.png"
+      },
+      {
+        "id": "surprised",
+        "frameId": "surprised",
+        "pose": "idle",
+        "expression": "surprised",
+        "label": "Standing · Surprised",
+        "description": "Standing; surprised.",
+        "kind": "expression",
+        "canPersist": true,
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 210,
+          "y": 115,
+          "width": 835,
+          "height": 1052
+        },
+        "url": "capri://desktop/sprites/surprised.png"
+      },
+      {
+        "id": "thinking",
+        "frameId": "thinking",
+        "pose": "idle",
+        "expression": "thinking",
+        "label": "Standing · Thoughtful",
+        "description": "Standing; thoughtful.",
+        "kind": "expression",
+        "canPersist": true,
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 210,
+          "y": 115,
+          "width": 835,
+          "height": 1052
+        },
+        "url": "capri://desktop/sprites/thinking.png"
+      },
+      {
+        "id": "idle-wink_closed",
+        "frameId": "idle-wink_closed",
+        "pose": "idle",
+        "expression": "flirty",
+        "label": "wink closed",
+        "description": "Standing; flirty.",
+        "kind": "reaction_frame",
+        "canPersist": false,
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 210,
+          "y": 115,
+          "width": 835,
+          "height": 1052
+        },
+        "url": "capri://desktop/sprites/idle-wink_closed.png"
+      },
+      {
+        "id": "idle-wink_half",
+        "frameId": "idle-wink_half",
+        "pose": "idle",
+        "expression": "flirty",
+        "label": "wink half",
+        "description": "Standing; flirty.",
+        "kind": "reaction_frame",
+        "canPersist": false,
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 210,
+          "y": 115,
+          "width": 835,
+          "height": 1052
+        },
+        "url": "capri://desktop/sprites/idle-wink_half.png"
+      },
+      {
+        "id": "pose-ceiling",
+        "frameId": "pose-ceiling",
+        "kind": "reviewed_pose",
+        "pose": "ceiling_hands",
+        "canPersist": false,
+        "expression": "neutral_small_smile",
+        "label": "Ceiling grip",
+        "description": "Hanging from an edge by both hands.",
+        "anchor": {
+          "name": "ceiling",
+          "x": 615,
+          "y": 111
+        },
+        "visibleBounds": {
+          "x": 208,
+          "y": 75,
+          "width": 836,
+          "height": 1102
+        },
+        "url": "capri://desktop/sprites/pose-ceiling.png"
+      },
+      {
+        "id": "pose-dock-left",
+        "frameId": "pose-dock-left",
+        "kind": "reviewed_pose",
+        "pose": "wall_left",
+        "canPersist": false,
+        "expression": "neutral_small_smile",
+        "label": "Left wall grip",
+        "description": "Holding a vertical edge to her left.",
+        "anchor": {
+          "name": "dock-left",
+          "x": 239,
+          "y": 555
+        },
+        "visibleBounds": {
+          "x": 219,
+          "y": 76,
+          "width": 815,
+          "height": 1101
+        },
+        "url": "capri://desktop/sprites/pose-dock-left.png"
+      },
+      {
+        "id": "pose-dock-right",
+        "frameId": "pose-dock-right",
+        "kind": "reviewed_pose",
+        "pose": "wall_right",
+        "canPersist": false,
+        "expression": "neutral_small_smile",
+        "label": "Right wall grip",
+        "description": "Holding a vertical edge to her right.",
+        "anchor": {
+          "name": "dock-right",
+          "x": 994,
+          "y": 505
+        },
+        "visibleBounds": {
+          "x": 212,
+          "y": 75,
+          "width": 831,
+          "height": 1103
+        },
+        "url": "capri://desktop/sprites/pose-dock-right.png"
+      },
+      {
+        "id": "pose-sit-edge",
+        "frameId": "pose-sit-edge",
+        "kind": "reviewed_pose",
+        "pose": "seat",
+        "canPersist": false,
+        "expression": "neutral_small_smile",
+        "label": "Sitting on an edge",
+        "description": "Resting on the top edge of an open window.",
+        "anchor": {
+          "name": "seat",
+          "x": 599,
+          "y": 773
+        },
+        "visibleBounds": {
+          "x": 183,
+          "y": 110,
+          "width": 887,
+          "height": 1067
+        },
+        "url": "capri://desktop/sprites/pose-sit-edge.png"
+      },
+      {
+        "id": "pose-ceiling-upside-down",
+        "frameId": "pose-ceiling-upside-down",
+        "kind": "reviewed_pose",
+        "pose": "ceiling_feet",
+        "canPersist": false,
+        "expression": "neutral_small_smile",
+        "label": "Upside-down hang",
+        "description": "Hanging from the top of the display by her feet.",
+        "anchor": {
+          "name": "ceiling-upside-down",
+          "x": 629,
+          "y": 94
+        },
+        "visibleBounds": {
+          "x": 201,
+          "y": 84,
+          "width": 851,
+          "height": 933
+        },
+        "url": "capri://desktop/sprites/pose-ceiling-upside-down.png"
+      },
+      {
+        "id": "pose-sit-floor",
+        "frameId": "pose-sit-floor",
+        "kind": "reviewed_pose",
+        "pose": "sit_floor",
+        "canPersist": true,
+        "expression": "neutral_small_smile",
+        "label": "Sitting on the floor",
+        "description": "Relaxed and seated on the ground.",
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 186,
+          "y": 255,
+          "width": 884,
+          "height": 911
+        },
+        "url": "capri://desktop/sprites/pose-sit-floor.png"
+      },
+      {
+        "id": "pose-crouch",
+        "frameId": "pose-crouch",
+        "kind": "reviewed_pose",
+        "pose": "crouch",
+        "canPersist": true,
+        "expression": "neutral_small_smile",
+        "label": "Crouching",
+        "description": "Low, attentive crouch.",
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 225,
+          "y": 333,
+          "width": 803,
+          "height": 834
+        },
+        "url": "capri://desktop/sprites/pose-crouch.png"
+      },
+      {
+        "id": "pose-sleep",
+        "frameId": "pose-sleep",
+        "kind": "reviewed_pose",
+        "pose": "sleep",
+        "canPersist": false,
+        "expression": "neutral_small_smile",
+        "label": "Sleeping",
+        "description": "Asleep on her side.",
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 76,
+          "y": 709,
+          "width": 1102,
+          "height": 457
+        },
+        "url": "capri://desktop/sprites/pose-sleep.png"
+      },
+      {
+        "id": "music-window",
+        "pose": "music_seat",
+        "label": "Listening to music",
+        "description": "Listening with headphones while sitting on a window edge.",
+        "anchor": {
+          "name": "seat",
+          "x": 650,
+          "y": 762
+        },
+        "visibleBounds": {
+          "x": 188,
+          "y": 75,
+          "width": 877,
+          "height": 1090
+        },
+        "face": {
+          "x": 643,
+          "y": 379
+        },
+        "mouth": [
+          650,
+          416,
+          -0.38,
+          38
+        ],
+        "emitters": [
+          [
+            538,
+            409
+          ],
+          [
+            746,
+            374
+          ]
+        ],
+        "sha256": "eeb321c2392b5842fc70d96773dc0166599e9c0f0a5b323d9515edcdfa83ec08",
+        "frameId": "music-window",
+        "kind": "reviewed_music",
+        "canPersist": false,
+        "expression": "happy",
+        "url": "capri://desktop/sprites/music-window.png"
+      },
+      {
+        "id": "music-floor",
+        "pose": "music_ground",
+        "label": "Listening to music",
+        "description": "Listening with headphones while sitting cross-legged.",
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 207,
+          "y": 295,
+          "width": 840,
+          "height": 871
+        },
+        "face": {
+          "x": 625,
+          "y": 604
+        },
+        "mouth": [
+          635,
+          642,
+          -0.35,
+          38
+        ],
+        "emitters": [
+          [
+            536,
+            626
+          ],
+          [
+            729,
+            596
+          ]
+        ],
+        "sha256": "29035bfd6bf267cb0454c3df8b25533bf6c0b7813bf262c5eb986d455cd86869",
+        "frameId": "music-floor",
+        "kind": "reviewed_music",
+        "canPersist": false,
+        "expression": "happy",
+        "url": "capri://desktop/sprites/music-floor.png"
+      }
+    ],
+    "clips": [
+      {
+        "id": "blink",
+        "frames": [
+          {
+            "id": "neutral",
+            "ms": 1700
+          },
+          {
+            "id": "idle-blink_half",
+            "ms": 60
+          },
+          {
+            "id": "idle-blink_closed",
+            "ms": 80
+          },
+          {
+            "id": "idle-blink_half",
+            "ms": 60
+          },
+          {
+            "id": "neutral",
+            "ms": 600
+          }
+        ]
+      },
+      {
+        "id": "speech",
+        "frames": [
+          {
+            "id": "neutral",
+            "ms": 300
+          },
+          {
+            "id": "idle-mouth_small",
+            "ms": 110
+          },
+          {
+            "id": "idle-mouth_round",
+            "ms": 140
+          },
+          {
+            "id": "idle-mouth_wide",
+            "ms": 120
+          },
+          {
+            "id": "idle-mouth_round",
+            "ms": 140
+          },
+          {
+            "id": "idle-mouth_small",
+            "ms": 110
+          },
+          {
+            "id": "neutral",
+            "ms": 350
+          }
+        ]
+      },
+      {
+        "id": "wink",
+        "frames": [
+          {
+            "id": "flirty",
+            "ms": 350
+          },
+          {
+            "id": "idle-wink_half",
+            "ms": 60
+          },
+          {
+            "id": "idle-wink_closed",
+            "ms": 107
+          },
+          {
+            "id": "idle-wink_half",
+            "ms": 60
+          },
+          {
+            "id": "flirty",
+            "ms": 600
+          }
+        ]
+      },
+      {
+        "id": "laugh",
+        "frames": [
+          {
+            "id": "smirk",
+            "ms": 140
+          },
+          {
+            "id": "idle-laughing",
+            "ms": 1300
+          },
+          {
+            "id": "happy",
+            "ms": 300
+          }
+        ]
+      },
+      {
+        "id": "excited",
+        "frames": [
+          {
+            "id": "happy",
+            "ms": 140
+          },
+          {
+            "id": "idle-excited",
+            "ms": 1400
+          },
+          {
+            "id": "happy",
+            "ms": 300
+          }
+        ]
+      },
+      {
+        "id": "gaze",
+        "frames": [
+          {
+            "id": "idle-look_left",
+            "ms": 650
+          },
+          {
+            "id": "idle-look_up",
+            "ms": 650
+          },
+          {
+            "id": "idle-look_right",
+            "ms": 650
+          },
+          {
+            "id": "idle-look_down",
+            "ms": 650
+          }
+        ]
+      },
+      {
+        "id": "surprise",
+        "frames": [
+          {
+            "id": "surprised",
+            "ms": 900
+          },
+          {
+            "id": "idle-surprised_closed",
+            "ms": 147
+          },
+          {
+            "id": "surprised",
+            "ms": 900
+          }
+        ]
+      },
+      {
+        "id": "sleepy",
+        "frames": [
+          {
+            "id": "sleepy",
+            "ms": 2320
+          }
+        ]
+      }
+    ],
+    "defaultId": "neutral",
+    "intro": {
+      "canvas": {
+        "width": 1254,
+        "height": 1254
+      },
+      "anchor": {
+        "name": "ground",
+        "x": 627,
+        "y": 1166
+      },
+      "fps": 24,
+      "durationMs": 3000,
+      "frames": [
+        {
+          "id": "01-signal",
+          "url": "capri://desktop/intro/01-signal.png",
+          "ms": 167,
+          "visibleBounds": {
+            "x": 330,
+            "y": 340,
+            "width": 621,
+            "height": 194
+          }
+        },
+        {
+          "id": "02-gaze",
+          "url": "capri://desktop/intro/02-gaze.png",
+          "ms": 208,
+          "visibleBounds": {
+            "x": 197,
+            "y": 116,
+            "width": 885,
+            "height": 602
+          }
+        },
+        {
+          "id": "03-arrival",
+          "url": "capri://desktop/intro/03-arrival.png",
+          "ms": 292,
+          "visibleBounds": {
+            "x": 197,
+            "y": 76,
+            "width": 886,
+            "height": 1025
+          }
+        },
+        {
+          "id": "04-landing",
+          "url": "capri://desktop/intro/04-landing.png",
+          "ms": 417,
+          "visibleBounds": {
+            "x": 198,
+            "y": 487,
+            "width": 885,
+            "height": 679
+          }
+        },
+        {
+          "id": "05-greeting",
+          "url": "capri://desktop/intro/05-greeting.png",
+          "ms": 750,
+          "visibleBounds": {
+            "x": 190,
+            "y": 77,
+            "width": 893,
+            "height": 1090
+          }
+        },
+        {
+          "id": "06-wink",
+          "url": "capri://desktop/intro/06-wink.png",
+          "ms": 583,
+          "visibleBounds": {
+            "x": 210,
+            "y": 115,
+            "width": 835,
+            "height": 1052
+          }
+        },
+        {
+          "id": "07-ready",
+          "url": "capri://desktop/intro/07-ready.png",
+          "ms": 583,
+          "visibleBounds": {
+            "x": 210,
+            "y": 115,
+            "width": 835,
+            "height": 1052
+          }
+        }
+      ]
+    }
+  },
+  "musicArtwork": {
+    "frames": [
+      {
+        "id": "music-window",
+        "pose": "music_seat",
+        "label": "Listening to music",
+        "description": "Listening with headphones while sitting on a window edge.",
+        "anchor": {
+          "name": "seat",
+          "x": 650,
+          "y": 762
+        },
+        "visibleBounds": {
+          "x": 188,
+          "y": 75,
+          "width": 877,
+          "height": 1090
+        },
+        "face": {
+          "x": 643,
+          "y": 379
+        },
+        "mouth": [
+          650,
+          416,
+          -0.38,
+          38
+        ],
+        "emitters": [
+          [
+            538,
+            409
+          ],
+          [
+            746,
+            374
+          ]
+        ],
+        "sha256": "eeb321c2392b5842fc70d96773dc0166599e9c0f0a5b323d9515edcdfa83ec08",
+        "frameId": "music-window",
+        "kind": "reviewed_music",
+        "canPersist": false,
+        "expression": "happy",
+        "url": "capri://desktop/sprites/music-window.png"
+      },
+      {
+        "id": "music-floor",
+        "pose": "music_ground",
+        "label": "Listening to music",
+        "description": "Listening with headphones while sitting cross-legged.",
+        "anchor": {
+          "name": "ground",
+          "x": 627,
+          "y": 1166
+        },
+        "visibleBounds": {
+          "x": 207,
+          "y": 295,
+          "width": 840,
+          "height": 871
+        },
+        "face": {
+          "x": 625,
+          "y": 604
+        },
+        "mouth": [
+          635,
+          642,
+          -0.35,
+          38
+        ],
+        "emitters": [
+          [
+            536,
+            626
+          ],
+          [
+            729,
+            596
+          ]
+        ],
+        "sha256": "29035bfd6bf267cb0454c3df8b25533bf6c0b7813bf262c5eb986d455cd86869",
+        "frameId": "music-floor",
+        "kind": "reviewed_music",
+        "canPersist": false,
+        "expression": "happy",
+        "url": "capri://desktop/sprites/music-floor.png"
+      }
+    ],
+    "notes": [
+      {
+        "id": "01-eighth-cyan",
+        "width": 256,
+        "height": 256,
+        "sha256": "6427b4c2e40b24a47031d4f9e504e520c81bab43a3cdc12fe865ab9c9090b32c",
+        "url": "capri://desktop/music/01-eighth-cyan.png"
+      },
+      {
+        "id": "02-beamed-lime",
+        "width": 256,
+        "height": 256,
+        "sha256": "ccf3909a17c998aeb99203789e4bb8e1ad3093f7e8a4d07fc06822076eb59760",
+        "url": "capri://desktop/music/02-beamed-lime.png"
+      },
+      {
+        "id": "03-quarter-pink",
+        "width": 256,
+        "height": 256,
+        "sha256": "34fca2e4a0db46b22b00c73d6f1f889d739d5c6f233071b9ceb3ac985d308fc0",
+        "url": "capri://desktop/music/03-quarter-pink.png"
+      },
+      {
+        "id": "04-sixteenth-violet",
+        "width": 256,
+        "height": 256,
+        "sha256": "8d6426bbe157e06572721f7d46de79998233c9c78f35e06f842c88da449133c1",
+        "url": "capri://desktop/music/04-sixteenth-violet.png"
+      }
+    ]
+  },
+  "startupIntro": {
+    "canvas": {
+      "width": 1254,
+      "height": 1254
+    },
+    "anchor": {
+      "name": "ground",
+      "x": 627,
+      "y": 1166
+    },
+    "fps": 24,
+    "durationMs": 3000,
+    "frames": [
+      {
+        "id": "01-signal",
+        "url": "capri://desktop/intro/01-signal.png",
+        "ms": 167,
+        "visibleBounds": {
+          "x": 330,
+          "y": 340,
+          "width": 621,
+          "height": 194
+        }
+      },
+      {
+        "id": "02-gaze",
+        "url": "capri://desktop/intro/02-gaze.png",
+        "ms": 208,
+        "visibleBounds": {
+          "x": 197,
+          "y": 116,
+          "width": 885,
+          "height": 602
+        }
+      },
+      {
+        "id": "03-arrival",
+        "url": "capri://desktop/intro/03-arrival.png",
+        "ms": 292,
+        "visibleBounds": {
+          "x": 197,
+          "y": 76,
+          "width": 886,
+          "height": 1025
+        }
+      },
+      {
+        "id": "04-landing",
+        "url": "capri://desktop/intro/04-landing.png",
+        "ms": 417,
+        "visibleBounds": {
+          "x": 198,
+          "y": 487,
+          "width": 885,
+          "height": 679
+        }
+      },
+      {
+        "id": "05-greeting",
+        "url": "capri://desktop/intro/05-greeting.png",
+        "ms": 750,
+        "visibleBounds": {
+          "x": 190,
+          "y": 77,
+          "width": 893,
+          "height": 1090
+        }
+      },
+      {
+        "id": "06-wink",
+        "url": "capri://desktop/intro/06-wink.png",
+        "ms": 583,
+        "visibleBounds": {
+          "x": 210,
+          "y": 115,
+          "width": 835,
+          "height": 1052
+        }
+      },
+      {
+        "id": "07-ready",
+        "url": "capri://desktop/intro/07-ready.png",
+        "ms": 583,
+        "visibleBounds": {
+          "x": 210,
+          "y": 115,
+          "width": 835,
+          "height": 1052
+        }
+      }
+    ]
+  },
+  "artwork": {
+    "mode": "capri",
+    "manifest": "assets/capri/sprites/v1/runtime-sprite-set.json",
+    "expectedManifest": "assets/capri/sprites/v1/runtime-sprite-set.json",
+    "animated": true,
+    "frames": 38
+  }
+}

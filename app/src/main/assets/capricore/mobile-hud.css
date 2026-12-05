@@ -1,0 +1,218 @@
+/* CapriCore Android Mobile HUD & 1-Column Settings Adaptation */
+html[data-android='true'],
+html[data-android='true'] body {
+  width: 100%;
+  height: 100dvh;
+  max-width: 100vw;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[data-android-hidden='true'] {
+  display: none !important;
+}
+
+/* Portrait HUD layout */
+@media (max-width: 900px) {
+  body:not(.settings-window) #companion {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    height: 100dvh !important;
+    padding: max(6px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom)) 8px !important;
+    gap: 6px !important;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+
+  body:not(.settings-window) #handle {
+    flex: none;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 6px 8px;
+  }
+
+  body:not(.settings-window) #subtitle-frame {
+    flex: none !important;
+    max-height: 22dvh !important;
+    overflow-y: auto !important;
+    width: 100% !important;
+    box-sizing: border-box;
+  }
+
+  body:not(.settings-window) #portrait-panel {
+    flex: 1 1 auto !important;
+    min-height: 190px !important;
+    width: 100% !important;
+    max-height: 52dvh !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: hidden !important;
+    position: relative !important;
+  }
+
+  body:not(.settings-window) #portrait-panel canvas,
+  body:not(.settings-window) #portrait-panel img,
+  body:not(.settings-window) #sprite-region,
+  body:not(.settings-window) #sprite {
+    max-width: 100% !important;
+    max-height: 100% !important;
+    object-fit: contain !important;
+  }
+
+  body:not(.settings-window) #skill-toolbar,
+  body:not(.settings-window) .skill-toolbar {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    gap: 6px !important;
+    padding: 4px 2px !important;
+    scrollbar-width: none;
+    flex: none;
+  }
+
+  body:not(.settings-window) .composer {
+    flex: none !important;
+    width: 100% !important;
+    box-sizing: border-box;
+  }
+
+  body:not(.settings-window) .composer textarea,
+  body:not(.settings-window) #message {
+    font-size: 16px !important; /* Prevents iOS/Android auto-zoom */
+    min-height: 40px;
+  }
+
+  /* Drawer Modals inside main HUD */
+  body:not(.settings-window) .preferences-panel,
+  body:not(.settings-window) #history-panel {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100dvh !important;
+    max-width: none !important;
+    max-height: none !important;
+    z-index: 60 !important;
+    border-radius: 0 !important;
+    overflow-y: auto !important;
+    padding: 14px 12px max(18px, env(safe-area-inset-bottom)) 12px !important;
+    box-sizing: border-box;
+  }
+}
+
+/* Settings 1-Column Mobile Layout (Hides #settings-divider so no stray vertical cyan line appears) */
+body.settings-window #settings-divider {
+  display: none !important;
+}
+
+@media (max-width: 900px) {
+  body.settings-window #settings-loading {
+    grid-template-columns: 1fr !important;
+  }
+
+  body.settings-window .settings-loading-nav {
+    display: none !important;
+  }
+
+  body.settings-window #settings-layout {
+    display: flex !important;
+    flex-direction: column !important;
+    grid-template-columns: none !important;
+    height: calc(100dvh - var(--settings-header-height, 56px)) !important;
+    overflow: hidden !important;
+  }
+
+  body.settings-window #settings-navigation {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    border-inline-end: none !important;
+    border-bottom: 1px solid var(--settings-divider-ink, #2d5863) !important;
+    padding: 8px 10px !important;
+    flex: none !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+    max-height: 148px !important;
+  }
+
+  body.settings-window #settings-navigation .settings-nav-groups,
+  body.settings-window #settings-navigation [role='tablist'],
+  body.settings-window #settings-navigation ul {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    gap: 6px !important;
+    padding-bottom: 2px;
+  }
+
+  body.settings-window #settings-navigation button,
+  body.settings-window #settings-navigation [role='tab'] {
+    white-space: nowrap !important;
+    flex: none !important;
+    min-height: 36px;
+    padding: 6px 12px !important;
+  }
+
+  body.settings-window main#companion {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    width: 100% !important;
+    overflow-y: auto !important;
+    padding: 12px !important;
+    box-sizing: border-box;
+  }
+
+  body.settings-window .settings-card,
+  body.settings-window input,
+  body.settings-window select,
+  body.settings-window textarea {
+    max-width: 100% !important;
+    box-sizing: border-box;
+    font-size: 15px !important;
+  }
+
+  body.settings-window .avatar-gallery-layout {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* Android UI Pills */
+.android-overlay-pill {
+  border: 1px solid color-mix(in srgb, var(--ui-accent, #68eeff) 70%, transparent);
+  background: color-mix(in srgb, var(--ui-raised, #102630) 88%, transparent);
+  color: var(--ui-accent, #8ef5ed);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.android-overlay-pill[aria-pressed='true'] {
+  background: var(--ui-accent, #68eeff);
+  color: #07131c;
+}
+
+.android-model-picker-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 6px;
+}
+
+.android-model-picker-row select {
+  flex: 1 1 180px;
+}
+
+.android-interval-card {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(104, 238, 255, 0.2);
+}
