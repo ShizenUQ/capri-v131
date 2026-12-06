@@ -235,7 +235,7 @@ class CapriPrefsStore(context: Context) {
     fun getInferenceStartup(): JSONObject {
         val raw = plainPrefs.getString("inference_startup", null)
         return if (!raw.isNullOrBlank()) {
-            try { JSONObject(raw) } catch (_: Throwable) { defaultInferenceStartup() }
+            try { mergeJson(defaultLanguages(), JSONObject(raw)) } catch (_: Throwable) { defaultInferenceStartup() }
         } else {
             defaultInferenceStartup()
         }
@@ -292,7 +292,7 @@ class CapriPrefsStore(context: Context) {
     private fun getVoiceApiRaw(): JSONObject {
         val raw = plainPrefs.getString("voice_api_settings", null)
         return if (!raw.isNullOrBlank()) {
-            try { JSONObject(raw) } catch (_: Throwable) { JSONObject() }
+            try { mergeJson(defaultLanguages(), JSONObject(raw)) } catch (_: Throwable) { JSONObject() }
         } else {
             JSONObject()
         }
@@ -331,7 +331,7 @@ class CapriPrefsStore(context: Context) {
     fun getDraftState(): JSONObject {
         val raw = plainPrefs.getString("settings_draft_state", null)
         return if (!raw.isNullOrBlank()) {
-            try { JSONObject(raw) } catch (_: Throwable) { JSONObject() }
+            try { mergeJson(defaultLanguages(), JSONObject(raw)) } catch (_: Throwable) { JSONObject() }
         } else {
             JSONObject()
         }
@@ -516,7 +516,7 @@ class CapriPrefsStore(context: Context) {
     fun getVoiceEffects(): JSONObject {
         val raw = plainPrefs.getString("voice_effects", null)
         val parsed = if (!raw.isNullOrBlank()) {
-            try { JSONObject(raw) } catch (_: Throwable) { JSONObject() }
+            try { mergeJson(defaultLanguages(), JSONObject(raw)) } catch (_: Throwable) { JSONObject() }
         } else JSONObject()
         return sanitizeVoiceEffects(parsed)
     }
@@ -561,7 +561,7 @@ class CapriPrefsStore(context: Context) {
     fun getSpeechSettings(): JSONObject {
         val raw = plainPrefs.getString("speech_settings", null)
         val parsed = if (!raw.isNullOrBlank()) {
-            try { JSONObject(raw) } catch (_: Throwable) { JSONObject() }
+            try { mergeJson(defaultLanguages(), JSONObject(raw)) } catch (_: Throwable) { JSONObject() }
         } else JSONObject()
         return sanitizeSpeechSettings(parsed)
     }
@@ -598,7 +598,7 @@ class CapriPrefsStore(context: Context) {
     fun getLanguages(): JSONObject {
         val raw = plainPrefs.getString("languages_settings", null)
         return if (!raw.isNullOrBlank()) {
-            try { JSONObject(raw) } catch (_: Throwable) { defaultLanguages() }
+            try { mergeJson(defaultLanguages(), JSONObject(raw)) } catch (_: Throwable) { defaultLanguages() }
         } else defaultLanguages()
     }
 
@@ -617,6 +617,9 @@ class CapriPrefsStore(context: Context) {
         put("interface", "en")
         put("conversation", "en")
         put("speech", "en")
+        put("autoDetect", false)
+        put("recognition", "follow")
+        put("customConversation", "")
     }
 
     // ---- Initiative & Screen Watch ----
@@ -660,7 +663,7 @@ class CapriPrefsStore(context: Context) {
     fun getSkillSettings(): JSONObject {
         val raw = plainPrefs.getString("skill_settings", null)
         return if (!raw.isNullOrBlank()) {
-            try { JSONObject(raw) } catch (_: Throwable) { defaultSkills() }
+            try { mergeJson(defaultLanguages(), JSONObject(raw)) } catch (_: Throwable) { defaultSkills() }
         } else defaultSkills()
     }
 
@@ -709,7 +712,7 @@ class CapriPrefsStore(context: Context) {
     fun getMusicSettings(): JSONObject {
         val raw = plainPrefs.getString("music_settings", null)
         return if (!raw.isNullOrBlank()) {
-            try { JSONObject(raw) } catch (_: Throwable) { defaultMusicSettings() }
+            try { mergeJson(defaultLanguages(), JSONObject(raw)) } catch (_: Throwable) { defaultMusicSettings() }
         } else defaultMusicSettings()
     }
 
@@ -926,7 +929,7 @@ class CapriPrefsStore(context: Context) {
     fun getPersonality(): JSONObject {
         val raw = plainPrefs.getString("personality_settings", null)
         return if (!raw.isNullOrBlank()) {
-            try { JSONObject(raw) } catch (_: Throwable) { defaultPersonality() }
+            try { mergeJson(defaultLanguages(), JSONObject(raw)) } catch (_: Throwable) { defaultPersonality() }
         } else defaultPersonality()
     }
 
@@ -961,7 +964,7 @@ class CapriPrefsStore(context: Context) {
     fun getDimming(): JSONObject {
         val raw = plainPrefs.getString("dimming_settings", null)
         val obj = if (!raw.isNullOrBlank()) {
-            try { JSONObject(raw) } catch (_: Throwable) { JSONObject() }
+            try { mergeJson(defaultLanguages(), JSONObject(raw)) } catch (_: Throwable) { JSONObject() }
         } else JSONObject()
         return JSONObject().apply {
             put("enabled", obj.optBoolean("enabled", false))
@@ -983,7 +986,7 @@ class CapriPrefsStore(context: Context) {
     fun getScreenSettings(): JSONObject {
         val raw = plainPrefs.getString("screen_settings", null)
         val obj = if (!raw.isNullOrBlank()) {
-            try { JSONObject(raw) } catch (_: Throwable) { JSONObject() }
+            try { mergeJson(defaultLanguages(), JSONObject(raw)) } catch (_: Throwable) { JSONObject() }
         } else JSONObject()
         return JSONObject().apply {
             put("intervalMs", obj.optLong("intervalMs", 10000L).coerceIn(1000L, 120000L))
@@ -1003,7 +1006,7 @@ class CapriPrefsStore(context: Context) {
     fun getAvatarLayout(): JSONObject {
         val raw = plainPrefs.getString("avatar_layout", null)
         val obj = if (!raw.isNullOrBlank()) {
-            try { JSONObject(raw) } catch (_: Throwable) { JSONObject() }
+            try { mergeJson(defaultLanguages(), JSONObject(raw)) } catch (_: Throwable) { JSONObject() }
         } else JSONObject()
         return JSONObject().apply {
             put("x", obj.optDouble("x", 0.5).coerceIn(0.0, 1.0))
