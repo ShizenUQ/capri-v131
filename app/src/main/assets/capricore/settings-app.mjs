@@ -2675,6 +2675,7 @@ try {
   for (const value of eventsDuringInitialization.values()) event(value);
   eventsDuringInitialization.clear();
   await raw.settingsReady();
+  presentSettingsShell();
 } catch (error) {
   console.error('Settings initialization failed:', error);
   notice(error.message);
