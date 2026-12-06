@@ -727,7 +727,11 @@ async function screenshotSound() {
       source.onended = () => source.disconnect();
       source.start();
     } else playScreenshotShutter(context);
-  } catch {
+  } catch (err) {
+  console.error("Bootstrap error:", err);
+  backend = snapshot?.backend ?? { phase: "ready", message: "Ready" };
+  placementReady = true;
+  if (typeof centeredHomePlacement === "function") avatarPlacement = centeredHomePlacement();
     /* Saving succeeds even if the system audio device is unavailable. */
   }
 }
@@ -1331,7 +1335,11 @@ avatarDetachButton.addEventListener('click', async () => {
     if (leaving && !geometry) return;
     if (!(await api.windowAction(leaving ? 'leave-frame' : 'return-to-frame', geometry)))
       notice('Could not teleport Capri.');
-  } catch {
+  } catch (err) {
+  console.error("Bootstrap error:", err);
+  backend = snapshot?.backend ?? { phase: "ready", message: "Ready" };
+  placementReady = true;
+  if (typeof centeredHomePlacement === "function") avatarPlacement = centeredHomePlacement();
     notice('Could not teleport Capri.');
   } finally {
     avatarDetachPending = false;
@@ -1837,7 +1845,11 @@ async function showAvatar(selection) {
       );
     }
     if (presence.expanded) presence.burst();
-  } catch {
+  } catch (err) {
+  console.error("Bootstrap error:", err);
+  backend = snapshot?.backend ?? { phase: "ready", message: "Ready" };
+  placementReady = true;
+  if (typeof centeredHomePlacement === "function") avatarPlacement = centeredHomePlacement();
     if (selection.revision !== avatarRevision) return;
     notice('An expression could not be loaded. Keeping the current sprite.');
     if (elements.sprite.dataset.avatar !== sprite.id && !reportedImageFailures.has(sprite.id)) {
@@ -2535,7 +2547,11 @@ function renderHistoryMessage(message, refreshLocale = false) {
           delete copy.dataset.copied;
           labelCopyButton(copy);
         }, 1500);
-      } catch {
+      } catch (err) {
+  console.error("Bootstrap error:", err);
+  backend = snapshot?.backend ?? { phase: "ready", message: "Ready" };
+  placementReady = true;
+  if (typeof centeredHomePlacement === "function") avatarPlacement = centeredHomePlacement();
         notice('Could not copy the message.', 'warning');
       }
     };
@@ -4076,7 +4092,11 @@ try {
   controls();
   resumeRestartedMicrophone();
   scheduleRegions();
-} catch {
+} catch (err) {
+  console.error("Bootstrap error:", err);
+  backend = snapshot?.backend ?? { phase: "ready", message: "Ready" };
+  placementReady = true;
+  if (typeof centeredHomePlacement === "function") avatarPlacement = centeredHomePlacement();
   startupIntro?.cancel();
   backend = { phase: 'offline', message: 'Capri could not initialize.' };
   notice('Restart Capri to restore the connection.');

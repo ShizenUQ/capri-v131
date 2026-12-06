@@ -314,3 +314,53 @@ body.settings-window #settings-divider {
     flex: 0 0 auto !important;
   }
 }
+
+/* Clean Mobile Settings Navigation */
+@media (max-width: 768px) {
+  body.settings-window #settings-layout {
+    display: flex !important;
+    flex-direction: column !important;
+    height: 100dvh !important;
+  }
+  body.settings-window #settings-navigation {
+    max-height: 90px !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    display: flex !important;
+    flex-direction: row !important;
+    white-space: nowrap !important;
+    gap: 6px !important;
+    padding: 6px 8px !important;
+    border-bottom: 1px solid var(--accent-cyan, #00f0ff) !important;
+    background: rgba(10, 20, 28, 0.95) !important;
+  }
+  body.settings-window #settings-navigation > div {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    gap: 6px !important;
+  }
+  body.settings-window #settings-navigation > div > p {
+    display: none !important; /* Hide category subheadings to save screen space */
+  }
+  body.settings-window #settings-navigation button {
+    flex: 0 0 auto !important;
+    min-height: 28px !important;
+    padding: 4px 10px !important;
+    font-size: 11px !important;
+    border: 1px solid rgba(0, 240, 255, 0.4) !important;
+    background: rgba(0, 40, 50, 0.6) !important;
+    color: #e0f8ff !important;
+    border-radius: 4px !important;
+  }
+  body.settings-window #settings-navigation button[aria-current="page"] {
+    border-color: #ff0055 !important;
+    background: rgba(255, 0, 85, 0.25) !important;
+    color: #fff !important;
+  }
+  body.settings-window #settings-forms {
+    flex: 1 1 auto !important;
+    overflow-y: auto !important;
+    padding: 10px !important;
+  }
+}
