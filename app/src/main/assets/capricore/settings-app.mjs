@@ -214,8 +214,9 @@ general.innerHTML = `
   </div>
 `;
 $('settings-forms').append(general);
+const safeApi = new Proxy(api, { get(t, p) { return Reflect.has(t, p) ? Reflect.get(t, p) : raw[p]; } });
 const shared = {
-  api,
+  api: safeApi,
   ui,
   onError: notice,
   onOpen: async (open) => {
@@ -245,8 +246,8 @@ companion = new CompanionPanel({
 });
 const models = new ModelsPanel(shared),
   updates = new UpdatesPanel({ ...shared, deferDrafts: true });
-const inference = new InferencePanel({ api, ui, onError: notice });
-const voiceApi = new ExternalTtsPanel({ api, ui });
+const inference = new InferencePanel({ api: safeApi, ui, onError: notice });
+const voiceApi = new ExternalTtsPanel({ api: safeApi, ui });
 const audioRouting = new AudioRoutingPanel({
   api: raw,
   ui,
@@ -276,20 +277,20 @@ function showAudioRouting(snapshot) {
     time.setOutputDevice(id);
   }
 }
-const knowledge = new KnowledgePanel({ api, ui, onError: notice });
-const workflows = new WorkflowsPanel({ api, ui, onError: notice });
-const coding = new CodingPanel({ api, ui, onError: notice });
-const userTools = new UserToolsPanel({ api, ui, onError: notice });
+const knowledge = new KnowledgePanel({ api: safeApi, ui, onError: notice });
+const workflows = new WorkflowsPanel({ api: safeApi, ui, onError: notice });
+const coding = new CodingPanel({ api: safeApi, ui, onError: notice });
+const userTools = new UserToolsPanel({ api: safeApi, ui, onError: notice });
 const credits = new CreditsPanel({
   ui,
   openProfile: (id) => api.communityLink(id).catch((error) => notice(error.message)),
 });
 let avatarGallery, resourceMonitor;
 let galleryArtKey = '';
-const developer = new DeveloperPanel({ api, ui, onError: notice });
+const developer = new DeveloperPanel({ api: safeApi, ui, onError: notice });
 const discord = new DiscordPanel(shared);
 const music = new MusicListeningPanel({
-  api,
+  api: safeApi,
   ui,
   onError: notice,
   revision: () => revisions.musicListening,

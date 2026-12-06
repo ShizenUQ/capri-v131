@@ -282,3 +282,35 @@ body.settings-window #settings-divider {
   padding-top: 10px;
   border-top: 1px solid rgba(104, 238, 255, 0.2);
 }
+
+@media (max-width: 768px) {
+  body.settings-window #settings-navigation {
+    max-height: 170px !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    padding: 8px 10px !important;
+  }
+  body.settings-window #settings-navigation > div {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 6px !important;
+  }
+  body.settings-window #settings-navigation > div > p {
+    width: 100% !important;
+    margin: 2px 0 !important;
+    font-size: 11px !important;
+    opacity: 0.75 !important;
+  }
+  body.settings-window #settings-navigation button {
+    min-height: 32px !important;
+    padding: 4px 10px !important;
+    font-size: 12px !important;
+    width: auto !important;
+    flex: 0 0 auto !important;
+  }
+}
