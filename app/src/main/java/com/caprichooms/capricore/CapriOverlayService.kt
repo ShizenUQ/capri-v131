@@ -116,6 +116,7 @@ class CapriOverlayService : Service(), CapriRuntime.OverlayDelegate, CapriVoiceE
         when (intent?.action) {
             ACTION_STOP_OVERLAY -> {
                 CapriRuntime.prefs.setOverlayActive(false)
+                CapriRuntime.emitEvent(JSONObject().put("type", "overlay.state").put("active", false).put("locked", false))
                 screenWatcher?.stopWatching()
                 projectionElevated = false
                 removeOverlayViews()
@@ -149,6 +150,7 @@ class CapriOverlayService : Service(), CapriRuntime.OverlayDelegate, CapriVoiceE
             else -> {
                 startForegroundSafe(elevateProjection = projectionElevated)
                 CapriRuntime.prefs.setOverlayActive(true)
+                CapriRuntime.emitEvent(JSONObject().put("type", "overlay.state").put("active", true).put("locked", touchLocked))
                 ensureOverlayCreated()
                 return START_STICKY
             }
@@ -264,7 +266,7 @@ class CapriOverlayService : Service(), CapriRuntime.OverlayDelegate, CapriVoiceE
 
             override fun onDoubleTap(e: MotionEvent): Boolean {
                 val style = CapriRuntime.prefs.getCompanionSettings()
-                    .optJSONObject("teleport")?.optString("style", "lightning") ?: "lightning"
+                    .optString("teleportStyle", "lightning")
                 triggerTeleport(style)
                 return true
             }
@@ -381,7 +383,7 @@ class CapriOverlayService : Service(), CapriRuntime.OverlayDelegate, CapriVoiceE
         addBtn("Chat") { showQuickChatPopup() }
         addBtn("Teleport") {
             val style = CapriRuntime.prefs.getCompanionSettings()
-                .optJSONObject("teleport")?.optString("style", "lightning") ?: "lightning"
+                .optString("teleportStyle", "lightning")
             triggerTeleport(style)
         }
         addBtn("Lock") { setTouchLock(true) }
@@ -610,8 +612,8 @@ class CapriOverlayService : Service(), CapriRuntime.OverlayDelegate, CapriVoiceE
             val newX = next.first + w / 2f
             val newY = next.second + h / 2f
 
-            val soundPreset = CapriRuntime.prefs.getCompanionSettings()
-                .optJSONObject("teleport")?.optString("sound", "spark") ?: "spark"
+            val compSettings = CapriRuntime.prefs.getCompanionSettings()
+            val soundPreset = compSettings.optString("teleportSound", "spark")
             CapriRuntime.voice.playTeleportSound(soundPreset)
 
             showTransientTeleportFx(
@@ -620,7 +622,12 @@ class CapriOverlayService : Service(), CapriRuntime.OverlayDelegate, CapriVoiceE
                 endX = newX,
                 endY = newY,
                 sandevistan = style.contains("sandevistan", ignoreCase = true),
-                sprite = spriteView?.getCurrentBitmap()
+                sprite = spriteView?.getCurrentBitmap(),
+                boltColorHex = compSettings.optString("teleportColor", "#68eeff"),
+                sandevistanCopies = compSettings.optInt("sandevistanCopies", 5).coerceIn(2, 10),
+                sandevistanHoldMs = compSettings.optInt("sandevistanHoldMs", 420).toLong().coerceIn(200L, 1200L),
+                sandevistanHue = compSettings.optInt("sandevistanHue", 188).toFloat(),
+                sandevistanHueStep = compSettings.optInt("sandevistanHueStep", 24).toFloat()
             )
 
             sp.x = next.first
@@ -637,10 +644,18 @@ class CapriOverlayService : Service(), CapriRuntime.OverlayDelegate, CapriVoiceE
         endX: Float,
         endY: Float,
         sandevistan: Boolean,
-        sprite: Bitmap?
+        sprite: Bitmap?,
+        boltColorHex: String = "#68eeff",
+        sandevistanCopies: Int = 5,
+        sandevistanHoldMs: Long = 420L,
+        sandevistanHue: Float = 188f,
+        sandevistanHueStep: Float = 24f
     ) {
         teleportFxView?.let { safeRemoveView(it) }
-        val fx = TeleportFxView(this, startX, startY, endX, endY, sandevistan, sprite) {
+        val fx = TeleportFxView(
+            this, startX, startY, endX, endY, sandevistan, sprite,
+            boltColorHex, sandevistanCopies, sandevistanHoldMs, sandevistanHue, sandevistanHueStep
+        ) {
             safeRemoveView(teleportFxView)
             teleportFxView = null
         }
@@ -660,6 +675,7 @@ class CapriOverlayService : Service(), CapriRuntime.OverlayDelegate, CapriVoiceE
     override fun setTouchLock(locked: Boolean) {
         touchLocked = locked
         CapriRuntime.prefs.setOverlayTouchLocked(locked)
+        CapriRuntime.emitEvent(JSONObject().put("type", "overlay.state").put("active", CapriRuntime.prefs.isOverlayActive()).put("locked", locked))
         mainHandler.post {
             val container = spriteContainer ?: return@post
             val sp = spriteParams ?: return@post
@@ -725,6 +741,12 @@ class CapriOverlayService : Service(), CapriRuntime.OverlayDelegate, CapriVoiceE
         mainHandler.post {
             spriteView?.setMusicPlaying(playing)
             spriteParams?.let { snapPoseToScreenPosition(it.x, it.y) }
+        }
+    }
+
+    override fun setExpression(expressionId: String) {
+        mainHandler.post {
+            spriteView?.setExpressionOverride(expressionId)
         }
     }
 
@@ -795,6 +817,8 @@ class CapriOverlayService : Service(), CapriRuntime.OverlayDelegate, CapriVoiceE
         }
 
         private var poseId = "neutral"
+        private var expressionOverride: String? = null
+        private var expressionUntil = 0L
         private var speaking = false
         private var voiceRms = 0f
         private var musicPlaying = false
@@ -835,6 +859,12 @@ class CapriOverlayService : Service(), CapriRuntime.OverlayDelegate, CapriVoiceE
             }
         }
 
+        fun setExpressionOverride(id: String) {
+            expressionOverride = id
+            expressionUntil = System.currentTimeMillis() + 6500L
+            invalidate()
+        }
+
         fun setSpeaking(s: Boolean) {
             speaking = s
             invalidate()
@@ -861,8 +891,12 @@ class CapriOverlayService : Service(), CapriRuntime.OverlayDelegate, CapriVoiceE
 
         private fun resolveActiveFrameId(): String {
             val now = System.currentTimeMillis()
-            if (headpatUntil > now && poseId == "neutral") return "idle-laughing"
-            if (poseId == "neutral" && now < blinkUntil) return "idle-blink_closed"
+            if (headpatUntil > now && !poseId.startsWith("pose-") && !poseId.startsWith("music-")) return "idle-laughing"
+            val exp = expressionOverride
+            if (exp != null && now < expressionUntil && (poseId == "neutral" || poseId == "pose-sit-edge")) {
+                return exp
+            }
+            if ((poseId == "neutral" || poseId == "pose-sit-edge") && now < blinkUntil) return "idle-blink_closed"
             return poseId
         }
 
@@ -870,7 +904,7 @@ class CapriOverlayService : Service(), CapriRuntime.OverlayDelegate, CapriVoiceE
             super.onDraw(canvas)
             val now = System.currentTimeMillis()
             val frameId = resolveActiveFrameId()
-            val bmp = loadSpriteBitmap(frameId) ?: return
+            val bmp = loadSpriteBitmap(frameId) ?: loadSpriteBitmap(poseId) ?: return
 
             val scale = min(width.toFloat() / bmp.width, height.toFloat() / bmp.height)
             val drawW = bmp.width * scale
@@ -905,7 +939,7 @@ class CapriOverlayService : Service(), CapriRuntime.OverlayDelegate, CapriVoiceE
                     val dist = dp(12) + p * dp(46)
                     val hx = heartOriginX + (cos(angle) * dist).toFloat()
                     val hy = heartOriginY + (sin(angle) * dist).toFloat()
-                    canvas.drawCircle(hx, hy, dp(4).toFloat(), heartPaint)
+                    drawHeart(canvas, hx, hy, dp(6).toFloat())
                 }
             }
 
@@ -960,6 +994,16 @@ class CapriOverlayService : Service(), CapriRuntime.OverlayDelegate, CapriVoiceE
             bitmapCache.put(assetPath, bmp)
             return bmp
         }
+
+        private fun drawHeart(canvas: Canvas, cx: Float, cy: Float, size: Float) {
+            val p = Path().apply {
+                moveTo(cx, cy + size * 0.35f)
+                cubicTo(cx - size * 0.9f, cy - size * 0.2f, cx - size * 0.55f, cy - size * 0.95f, cx, cy - size * 0.3f)
+                cubicTo(cx + size * 0.55f, cy - size * 0.95f, cx + size * 0.9f, cy - size * 0.2f, cx, cy + size * 0.35f)
+                close()
+            }
+            canvas.drawPath(p, heartPaint)
+        }
     }
 
     // ---- Full-screen Lightning / Sandevistan Teleport Overlay View ----
@@ -972,17 +1016,23 @@ class CapriOverlayService : Service(), CapriRuntime.OverlayDelegate, CapriVoiceE
         private val y1: Float,
         private val sandevistan: Boolean,
         private val ghostBitmap: Bitmap?,
+        boltColorHex: String = "#68eeff",
+        private val sandevistanCopies: Int = 5,
+        sandevistanHoldMs: Long = 420L,
+        private val sandevistanHue: Float = 188f,
+        private val sandevistanHueStep: Float = 24f,
         private val onDone: () -> Unit
     ) : View(context) {
         private val startMs = System.currentTimeMillis()
-        private val durationMs = if (sandevistan) 480L else 380L
+        private val durationMs = if (sandevistan) sandevistanHoldMs else 380L
+        private val boltColor = try { Color.parseColor(boltColorHex) } catch (_: Throwable) { Color.parseColor("#68EEFF") }
         private val boltPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#68EEFF")
+            color = boltColor
             strokeWidth = dp(4).toFloat()
             style = Paint.Style.STROKE
         }
         private val glowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.argb(120, 104, 238, 255)
+            color = Color.argb(120, Color.red(boltColor), Color.green(boltColor), Color.blue(boltColor))
             strokeWidth = dp(12).toFloat()
             style = Paint.Style.STROKE
         }
@@ -998,14 +1048,14 @@ class CapriOverlayService : Service(), CapriRuntime.OverlayDelegate, CapriVoiceE
             val alpha = ((1f - p) * 255).toInt().coerceIn(0, 255)
 
             if (sandevistan && ghostBitmap != null) {
-                val copies = 5
-                val hues = floatArrayOf(188f, 212f, 260f, 320f, 150f)
+                val copies = sandevistanCopies.coerceIn(2, 10)
                 for (i in 0 until copies) {
                     val t = i.toFloat() / copies
                     val gx = x0 + (x1 - x0) * t
                     val gy = y0 + (y1 - y0) * t
                     ghostPaint.alpha = (alpha * (0.4f + 0.5f * t)).toInt().coerceIn(0, 255)
-                    val cm = ColorMatrix().apply { setRotate(0, hues[i % hues.size]) }
+                    val hueShift = (sandevistanHue + i * sandevistanHueStep) % 360f
+                    val cm = ColorMatrix().apply { setRotate(0, hueShift) }
                     ghostPaint.colorFilter = ColorMatrixColorFilter(cm)
                     val half = dp(70).toFloat()
                     canvas.drawBitmap(ghostBitmap, null, RectF(gx - half, gy - half, gx + half, gy + half), ghostPaint)

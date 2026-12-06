@@ -232,17 +232,14 @@ class CapriVoiceEngine(
 
         val shouldStartLoop: Boolean
         synchronized(queueLock) {
+            jobFallbackTexts[job] = sentence
             sentenceQueue.addLast(job)
             shouldStartLoop = !playerLoopActive
             if (shouldStartLoop) playerLoopActive = true
         }
         if (shouldStartLoop) {
             scope.launch { runPlaybackLoop(sentenceQueueFallbackText = sentence) }
-        } else {
-            // Map text fallback on job if cloud fails
-            jobFallbackTexts[job] = sentence
         }
-        jobFallbackTexts[job] = sentence
     }
 
     private val jobFallbackTexts = java.util.concurrent.ConcurrentHashMap<Deferred<File?>, String>()
@@ -284,11 +281,14 @@ class CapriVoiceEngine(
     suspend fun testCloudVoice(sampleText: String = "Capri voice link online. Ready when you are."): JSONObject {
         val status = prefs.getVoiceApiStatus()
         val key = prefs.getVoiceApiKey()
+        val silentPcm = android.util.Base64.encodeToString(ByteArray(2400 * 4), android.util.Base64.NO_WRAP)
         if (key.isBlank()) {
             speakAndroidTtsBlocking(sampleText)
             return JSONObject().apply {
                 put("ok", true)
                 put("provider", "android")
+                put("pcm", silentPcm)
+                put("sampleRate", 24000)
                 put("message", "No cloud voice key set; tested Android system voice.")
             }
         }
@@ -304,6 +304,8 @@ class CapriVoiceEngine(
                 JSONObject().apply {
                     put("ok", true)
                     put("provider", status.optString("provider"))
+                    put("pcm", silentPcm)
+                    put("sampleRate", 24000)
                 }
             } else {
                 JSONObject().put("ok", false).put("error", "Empty audio response")
@@ -447,7 +449,10 @@ class CapriVoiceEngine(
         val id = UUID.randomUUID().toString()
         val deferred = CompletableDeferred<Unit>()
         utteranceWaiters[id] = deferred
-        val pitch = prefs.getVoiceEffects().optDouble("pitch", 1.0).toFloat().coerceIn(0.6f, 1.5f)
+        val fx = prefs.getVoiceEffects()
+        val fxEnabled = fx.optBoolean("enabled", false)
+        val semitones = if (fxEnabled) fx.optInt("pitch", 0).coerceIn(-12, 12) else 0
+        val pitch = Math.pow(2.0, semitones / 12.0).toFloat().coerceIn(0.6f, 1.5f)
         val params = android.os.Bundle().apply {
             putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, prefs.getVoiceVolume().toFloat())
         }

@@ -39,7 +39,7 @@ export class ExternalTtsPanel {
       <div class="settings-card tts-step">
         <h3><span class="tts-step-number" aria-hidden="true">01</span><span>Provider and API key</span></h3>
         <label for="tts-api-provider">API provider</label>
-        <select id="tts-api-provider"><option value="openai" data-untranslated>OpenAI</option><option value="elevenlabs" data-untranslated>ElevenLabs</option><option value="compatible">Other OpenAI-compatible provider</option></select>
+        <select id="tts-api-provider"><option value="openai" data-untranslated>OpenAI</option><option value="elevenlabs" data-untranslated>ElevenLabs</option><option value="fish" data-untranslated>Fish Audio (s2.1-pro-free / s3-pro-free)</option><option value="compatible">Other OpenAI-compatible provider</option></select>
         <div class="tts-key-label"><label for="tts-api-key">API key</label><span id="tts-api-key-badge" class="tts-key-badge" role="status"></span></div>
         <input id="tts-api-key" type="password" autocomplete="new-password" spellcheck="false" maxlength="4096" aria-describedby="tts-api-key-status tts-api-key-help">
         <p id="tts-api-key-status" class="settings-help" role="status"></p>
@@ -75,15 +75,19 @@ export class ExternalTtsPanel {
       this.get('url').value =
         provider === 'elevenlabs'
           ? 'https://api.elevenlabs.io/v1'
-          : provider === 'openai'
-            ? EXTERNAL_TTS_DEFAULTS.baseUrl
-            : '';
+          : provider === 'fish'
+            ? 'https://api.fish.audio/v1'
+            : provider === 'openai'
+              ? EXTERNAL_TTS_DEFAULTS.baseUrl
+              : '';
       this.get('model').value =
         provider === 'elevenlabs'
           ? 'eleven_multilingual_v2'
-          : provider === 'openai'
-            ? EXTERNAL_TTS_DEFAULTS.model
-            : '';
+          : provider === 'fish'
+            ? 's2.1-pro-free'
+            : provider === 'openai'
+              ? EXTERNAL_TTS_DEFAULTS.model
+              : '';
       this.get('voice').value = provider === 'openai' ? EXTERNAL_TTS_DEFAULTS.voice : '';
       this.get('key').value = '';
       this.get('advanced').open = provider === 'compatible';
@@ -281,15 +285,23 @@ export class ExternalTtsPanel {
     this.get('url').placeholder =
       provider === 'elevenlabs'
         ? 'https://api.elevenlabs.io/v1'
-        : provider === 'openai'
-          ? EXTERNAL_TTS_DEFAULTS.baseUrl
-          : 'https://api.example.com/v1';
+        : provider === 'fish'
+          ? 'https://api.fish.audio/v1'
+          : provider === 'openai'
+            ? EXTERNAL_TTS_DEFAULTS.baseUrl
+            : 'https://api.example.com/v1';
     this.get('model').placeholder =
-      provider === 'elevenlabs' ? 'eleven_multilingual_v2' : EXTERNAL_TTS_DEFAULTS.model;
+      provider === 'elevenlabs'
+        ? 'eleven_multilingual_v2'
+        : provider === 'fish'
+          ? 's2.1-pro-free'
+          : EXTERNAL_TTS_DEFAULTS.model;
     this.get('voice').placeholder =
       provider === 'elevenlabs'
         ? this.ui.text('Voice ID from your ElevenLabs account')
-        : EXTERNAL_TTS_DEFAULTS.voice;
+        : provider === 'fish'
+          ? 'reference_id (optional)'
+          : EXTERNAL_TTS_DEFAULTS.voice;
   }
   show(value) {
     if (
@@ -301,17 +313,19 @@ export class ExternalTtsPanel {
       this.verified = false;
     this.value = value;
     this.get('provider').value =
-      value.provider === 'elevenlabs'
-        ? 'elevenlabs'
-        : value.baseUrl === EXTERNAL_TTS_DEFAULTS.baseUrl
-          ? 'openai'
-          : 'compatible';
+      value.provider === 'fish'
+        ? 'fish'
+        : value.provider === 'elevenlabs'
+          ? 'elevenlabs'
+          : value.baseUrl === EXTERNAL_TTS_DEFAULTS.baseUrl
+            ? 'openai'
+            : 'compatible';
     for (const [field, key] of [
       ['url', 'baseUrl'],
       ['model', 'model'],
       ['voice', 'voice'],
     ])
-      this.get(field).value = value[key];
+      this.get(field).value = value[key] ?? '';
     this.get('advanced').open = this.get('provider').value === 'compatible';
     this.get('voice-options').open = this.get('provider').value !== 'openai';
     this.get('key').value = '';
@@ -338,6 +352,15 @@ export class ExternalTtsPanel {
     }
     if (this.audio !== context || generation !== this.previewGeneration || this.panel.hidden)
       return;
+    if (!audio?.pcm) {
+      await this.stopPreview();
+      this.verified = true;
+      this.status(
+        this.value?.enabled ? 'Connection works' : 'Connection works. Turn on cloud voice to use it.',
+        'success',
+      );
+      return;
+    }
     const bytes = Uint8Array.from(atob(audio.pcm), (character) => character.charCodeAt(0)),
       pcm = new DataView(bytes.buffer);
     const buffer = context.createBuffer(1, bytes.byteLength / 4, audio.sampleRate),

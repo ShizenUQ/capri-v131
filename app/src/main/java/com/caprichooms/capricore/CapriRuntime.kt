@@ -24,6 +24,7 @@ object CapriRuntime {
         fun setTouchLock(locked: Boolean)
         fun notifyColorsChanged()
         fun notifyMusicPlaying(playing: Boolean, title: String, artist: String)
+        fun setExpression(expressionId: String)
     }
 
     interface MediaDelegate {
@@ -38,7 +39,9 @@ object CapriRuntime {
 
     interface LauncherDelegate {
         fun getAppCatalog(): JSONObject
+        fun getAppCatalogArray(): JSONArray
         fun discoverApps(query: String): JSONObject
+        fun discoverAppsArray(query: String): JSONArray
         fun launchByQuery(query: String): String?
     }
 
@@ -117,8 +120,12 @@ object CapriRuntime {
 
     fun listInstalledLocales(context: Context): JSONArray = try {
         val raw = context.assets.open("capricore/shared/languages.json").bufferedReader().use { it.readText() }
-        val obj = JSONObject(raw)
-        obj.optJSONArray("packs") ?: JSONArray()
+        val trimmed = raw.trim()
+        if (trimmed.startsWith("[")) {
+            JSONArray(trimmed)
+        } else {
+            JSONObject(trimmed).optJSONArray("packs") ?: JSONArray()
+        }
     } catch (_: Throwable) {
         JSONArray()
     }

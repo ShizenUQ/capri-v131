@@ -26,39 +26,105 @@ html[data-android='true'] body {
   }
 
   body:not(.settings-window) #handle {
-    flex: none;
-    flex-wrap: wrap;
-    gap: 6px;
-    padding: 6px 8px;
+    position: relative !important;
+    inset: auto !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 30px !important;
+    flex: none !important;
+    flex-wrap: nowrap !important;
+    gap: 4px !important;
+    padding: 4px 6px !important;
+    box-sizing: border-box;
+    --toolbar-button-size: 24px;
+    --toolbar-gap: 3px;
+  }
+
+  body:not(.settings-window) #support-author {
+    display: none !important;
+  }
+
+  body:not(.settings-window) #handle .window-actions button.android-overlay-pill {
+    width: auto !important;
+    min-width: 48px !important;
+    flex: 0 0 auto !important;
+    height: 24px !important;
+    padding: 0 7px !important;
+    font-size: 10px !important;
+    white-space: nowrap !important;
+  }
+
+  body:not(.settings-window) #quick-actions {
+    position: relative !important;
+    inset: auto !important;
+    width: 100% !important;
+    height: auto !important;
+    flex: 0 0 auto !important;
+    padding: 2px 4px !important;
+    box-sizing: border-box;
+    justify-content: flex-end !important;
+    flex-wrap: wrap !important;
+  }
+
+  body:not(.settings-window) #reply-slot {
+    position: relative !important;
+    inset: auto !important;
+    width: 100% !important;
+    flex: 0 0 auto !important;
+    max-height: 24dvh !important;
+    overflow-y: auto !important;
+    z-index: 4 !important;
   }
 
   body:not(.settings-window) #subtitle-frame {
     flex: none !important;
-    max-height: 22dvh !important;
-    overflow-y: auto !important;
     width: 100% !important;
     box-sizing: border-box;
   }
 
   body:not(.settings-window) #portrait-panel {
-    flex: 1 1 auto !important;
-    min-height: 190px !important;
-    width: 100% !important;
-    max-height: 52dvh !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    overflow: hidden !important;
     position: relative !important;
+    inset: auto !important;
+    flex: 1 1 auto !important;
+    min-height: 220px !important;
+    width: calc(100% - 8px) !important;
+    margin: 12px 4px 4px 4px !important;
+    overflow: visible !important;
+    z-index: 0 !important;
   }
 
-  body:not(.settings-window) #portrait-panel canvas,
-  body:not(.settings-window) #portrait-panel img,
-  body:not(.settings-window) #sprite-region,
+  body:not(.settings-window) #avatar-viewport {
+    position: absolute !important;
+    inset: 0 !important;
+    pointer-events: none !important;
+    z-index: 1 !important;
+  }
+
+  body:not(.settings-window) #signal-fx,
+  body:not(.settings-window) #frame-fx {
+    position: absolute !important;
+    inset: 0 !important;
+    pointer-events: none !important;
+  }
+
+  body:not(.settings-window) #sprite-region {
+    max-width: none !important;
+    max-height: none !important;
+  }
+
+  body:not(.settings-window) #sprite-region > img,
   body:not(.settings-window) #sprite {
-    max-width: 100% !important;
-    max-height: 100% !important;
+    width: 100% !important;
+    height: 100% !important;
     object-fit: contain !important;
+  }
+
+  body:not(.settings-window) #input-dock {
+    position: relative !important;
+    inset: auto !important;
+    width: 100% !important;
+    flex: 0 0 auto !important;
+    z-index: 6 !important;
   }
 
   body:not(.settings-window) #skill-toolbar,

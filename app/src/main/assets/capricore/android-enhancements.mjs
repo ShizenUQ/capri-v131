@@ -81,11 +81,27 @@ function setupMainHudEnhancements() {
 
     handleActions.prepend(lockBtn);
     handleActions.prepend(overlayBtn);
+
+    void api.bootstrap?.().then((boot) => {
+      if (!boot) return;
+      overlayBtn.setAttribute('aria-pressed', String(Boolean(boot.overlayActive)));
+      lockBtn.setAttribute('aria-pressed', String(Boolean(boot.overlayTouchLocked)));
+    }).catch(() => {});
   }
 
-  // Hook Android SpeechRecognizer transcripts into #message input
+  // Hook Android SpeechRecognizer transcripts, attachments, voice level & overlay state
   api?.onEvent?.((event) => {
     if (!event || !event.type) return;
+    if (event.type === 'overlay.state') {
+      const overlayBtn = document.getElementById('android-overlay-btn');
+      const lockBtn = document.getElementById('android-lock-btn');
+      if (overlayBtn && typeof event.active === 'boolean') {
+        overlayBtn.setAttribute('aria-pressed', String(event.active));
+      }
+      if (lockBtn && typeof event.locked === 'boolean') {
+        lockBtn.setAttribute('aria-pressed', String(event.locked));
+      }
+    }
     if (event.type === 'microphone.transcript' && typeof event.text === 'string') {
       const msgBox = document.getElementById('message');
       if (msgBox) {
@@ -275,48 +291,48 @@ function enhanceInferencePanel() {
 
 function enhanceVoiceApiPanel() {
   const provider = document.getElementById('tts-api-provider');
-  const urlInput = document.getElementById('tts-api-url');
-  const modelInput = document.getElementById('tts-api-model');
   const voiceInput = document.getElementById('tts-api-voice');
-  const saveBtn = document.getElementById('tts-api-save');
-  if (!provider || !urlInput || !modelInput || !voiceInput) return;
+  if (!provider || !voiceInput) return;
   if (provider.dataset.androidEnhanced === 'true') return;
   provider.dataset.androidEnhanced = 'true';
 
-  if (!provider.querySelector('option[value="fish"]')) {
-    const fishOpt = document.createElement('option');
-    fishOpt.value = 'fish';
-    fishOpt.textContent = 'Fish Audio (s2.1-pro-free / s3-pro-free)';
-    fishOpt.setAttribute('data-untranslated', '');
-    provider.prepend(fishOpt);
-  }
-
-  // Ensure voice input never shows [object Object]
   if (voiceInput.value === '[object Object]') voiceInput.value = '';
+}
 
-  provider.addEventListener('change', () => {
-    if (provider.value === 'fish') {
-      urlInput.value = 'https://api.fish.audio/v1';
-      if (!modelInput.value || modelInput.value === 'gpt-4o-mini-tts') {
-        modelInput.value = 's2.1-pro-free';
-      }
-      voiceInput.placeholder = 'reference_id (e.g. 8ef4a238...)';
-    }
-  });
+function enhanceMusicPanel() {
+  const panel = document.getElementById('music-listening-panel');
+  if (!panel || panel.dataset.androidEnhanced === 'true') return;
+  panel.dataset.androidEnhanced = 'true';
 
-  saveBtn?.addEventListener('click', async () => {
-    if (provider.value === 'fish') {
-      await api.saveVoiceApi({
-        settings: {
-          enabled: document.getElementById('tts-api-enabled')?.checked ?? true,
-          provider: 'fish',
-          baseUrl: urlInput.value.trim() || 'https://api.fish.audio/v1',
-          model: modelInput.value.trim() || 's2.1-pro-free',
-          voice: String(voiceInput.value || '').trim(),
-        },
-        key: document.getElementById('tts-api-key')?.value?.trim() || '',
-      });
-    }
+  const content = panel.querySelector('.preferences-content');
+  if (!content) return;
+
+  const card = document.createElement('div');
+  card.className = 'settings-card android-interval-card';
+  card.innerHTML = `
+    <h3>Android media access</h3>
+    <p class="settings-help">Allow Capri to detect Spotify, YouTube Music, and other system players via Notification Access.</p>
+    <p id="android-notif-status" role="status" class="settings-help"></p>
+    <div class="settings-actions">
+      <button id="android-notif-grant" type="button">Grant Notification Access</button>
+    </div>
+  `;
+  content.append(card);
+
+  const status = card.querySelector('#android-notif-status');
+  const grantBtn = card.querySelector('#android-notif-grant');
+  const refresh = () => {
+    void api.musicStatus?.().then((st) => {
+      if (!st || !status) return;
+      status.textContent = st.notificationAccess
+        ? 'Notification access granted — external players connected.'
+        : 'Notification access not enabled yet.';
+    }).catch(() => {});
+  };
+  refresh();
+
+  grantBtn?.addEventListener('click', () => {
+    void api.openNotificationListenerSettings?.();
   });
 }
 
@@ -377,17 +393,20 @@ function initAndroidEnhancements() {
     enhanceInferencePanel();
     enhanceVoiceApiPanel();
     enhanceInitiativePanel();
+    enhanceMusicPanel();
 
     const observer = new MutationObserver(() => {
       hideDesktopOnlySettingsItems();
       enhanceInferencePanel();
       enhanceVoiceApiPanel();
       enhanceInitiativePanel();
+      enhanceMusicPanel();
     });
     observer.observe(document.body, { childList: true, subtree: true });
   } else {
     setupMainHudEnhancements();
     enhanceInitiativePanel();
+    enhanceMusicPanel();
   }
 }
 

@@ -439,6 +439,11 @@ class MainActivity : AppCompatActivity(), CapriRuntime.UiDelegate {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        mediaManager?.refreshExternalMediaState()
+    }
+
     override fun onDestroy() {
         if (CapriRuntime.uiDelegate === this) CapriRuntime.uiDelegate = null
         speechRecognizer?.destroy()

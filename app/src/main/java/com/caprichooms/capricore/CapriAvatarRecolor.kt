@@ -56,9 +56,9 @@ class CapriAvatarRecolor(context: Context) {
 
     fun recolorBitmap(source: Bitmap, artKey: String): Bitmap {
         if (artKey.length != 18) return source
-        val hairHsv = hexToHsv(artKey.substring(0, 6))
-        val greenHsv = hexToHsv(artKey.substring(6, 12))
-        val redHsv = hexToHsv(artKey.substring(12, 18))
+        val greenHsv = hexToHsv(artKey.substring(0, 6))
+        val redHsv = hexToHsv(artKey.substring(6, 12))
+        val hairHsv = hexToHsv(artKey.substring(12, 18))
 
         val w = source.width
         val h = source.height

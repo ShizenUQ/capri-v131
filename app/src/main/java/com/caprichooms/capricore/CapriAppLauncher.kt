@@ -39,21 +39,30 @@ class CapriAppLauncher(context: Context) : CapriRuntime.LauncherDelegate {
         return result
     }
 
-    override fun getAppCatalog(): JSONObject {
+    override fun getAppCatalogArray(): JSONArray {
         val list = if (cachedApps.isEmpty()) refreshCatalog() else cachedApps
         val arr = JSONArray()
         for (app in list) {
             arr.put(JSONObject().apply {
                 put("id", app.packageName)
                 put("name", app.label)
+                put("packageId", app.packageName)
                 put("packageName", app.packageName)
+                put("launch", true)
+                put("inspect", false)
+                put("text", false)
                 put("allowed", true)
             })
         }
+        return arr
+    }
+
+    override fun getAppCatalog(): JSONObject {
+        val arr = getAppCatalogArray()
         return JSONObject().put("apps", arr).put("count", arr.length())
     }
 
-    override fun discoverApps(query: String): JSONObject {
+    override fun discoverAppsArray(query: String): JSONArray {
         val list = refreshCatalog()
         val q = normalize(query)
         val filtered = if (q.isEmpty()) list else list.filter {
@@ -64,12 +73,19 @@ class CapriAppLauncher(context: Context) : CapriRuntime.LauncherDelegate {
             arr.put(JSONObject().apply {
                 put("id", app.packageName)
                 put("name", app.label)
+                put("packageId", app.packageName)
                 put("packageName", app.packageName)
+                put("launch", true)
+                put("inspect", false)
+                put("text", false)
                 put("allowed", true)
             })
         }
-        return JSONObject().put("apps", arr)
+        return arr
     }
+
+    override fun discoverApps(query: String): JSONObject =
+        JSONObject().put("apps", discoverAppsArray(query))
 
     override fun launchByQuery(query: String): String? {
         val q = normalize(query)

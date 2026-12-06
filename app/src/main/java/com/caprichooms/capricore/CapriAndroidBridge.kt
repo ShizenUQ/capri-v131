@@ -3,8 +3,10 @@ package com.caprichooms.capricore
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
 import android.os.Handler
 import android.os.Looper
+import android.provider.Settings
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import kotlinx.coroutines.CoroutineScope
@@ -144,12 +146,20 @@ class CapriAndroidBridge(
                 }
             }
             "setInferenceStartup" -> prefs.setInferenceStartup(argObj)
-            "discoverAiProviders" -> JSONObject().put("providers", JSONArray())
+            "discoverAiProviders" -> JSONObject().apply {
+                put("apps", JSONArray())
+                put("servers", JSONArray())
+            }
+            "chatGPTPlan" -> JSONObject().apply {
+                put("profiles", JSONArray())
+                put("selectedId", "")
+            }
 
             // ---- Chat & Streaming ----
             "send" -> handleChatSend(args)
             "sendAttachments" -> handleChatSend(args)
             "cancel" -> {
+                CapriRuntime.brain.cancelActiveRequest()
                 CapriRuntime.voice.stopAll()
                 JSONObject().put("ok", true)
             }
@@ -169,14 +179,19 @@ class CapriAndroidBridge(
 
             // ---- Voice & TTS Engine ----
             "voiceCatalog" -> JSONObject().apply {
-                put("providers", JSONArray().apply {
-                    put(JSONObject().put("id", "fish").put("name", "Fish Audio"))
-                    put(JSONObject().put("id", "elevenlabs").put("name", "ElevenLabs"))
-                    put(JSONObject().put("id", "openai").put("name", "OpenAI-Compatible"))
-                    put(JSONObject().put("id", "android").put("name", "Android System TTS"))
-                })
-                put("active", "android")
-                put("ready", true)
+                put("platform", "android")
+                put("phase", "idle")
+                put("models", JSONArray().put(JSONObject().apply {
+                    put("id", "android-tts")
+                    put("name", "Android System Voice")
+                    put("backend", "espeak-ng")
+                    put("installed", true)
+                    put("languages", JSONArray(listOf("en", "ru", "es", "ja", "zh")))
+                    put("devices", JSONArray(listOf("cpu")))
+                }))
+                put("selections", JSONObject())
+                put("defaults", JSONObject().put("multilingual", "android-tts"))
+                put("breezeSupported", false)
             }
             "voiceApiStatus" -> prefs.getVoiceApiStatus()
             "saveVoiceApi" -> prefs.saveVoiceApi(argObj)
@@ -225,14 +240,49 @@ class CapriAndroidBridge(
                 JSONObject().put("active", false)
             }
             "microphoneDevices" -> JSONObject().apply {
-                put("devices", JSONArray().put(JSONObject().put("id", "default").put("label", "Android Microphone")))
-                put("selected", "default")
+                val dev = JSONObject().put("deviceId", "default").put("deviceLabel", "Android Microphone")
+                put("devices", JSONArray().put(dev))
+                put("selection", dev)
             }
             "speechAvailability" -> JSONObject().apply {
                 put("en", true); put("ru", true); put("es", true); put("ja", true); put("zh", true)
             }
             "speechInstallStatus" -> JSONObject().put("installing", false).put("installed", true)
             "setSpeechSettings" -> prefs.setSpeechSettings(argObj)
+            "setDimming" -> {
+                val next = prefs.setDimming(argObj)
+                CapriRuntime.emitEvent(JSONObject().put("type", "dimming").put("settings", next))
+                next
+            }
+            "setAvatarLayout" -> {
+                val next = prefs.setAvatarLayout(argObj)
+                CapriRuntime.emitEvent(JSONObject().put("type", "avatar.layout").put("layout", next))
+                next
+            }
+            "avatarReady", "avatarFrameReady", "startAvatarDrag" -> true
+            "endAvatarDrag" -> {
+                val click = argObj.optBoolean("click", false)
+                val pt = argObj.optJSONObject("point")
+                if (click && pt != null) {
+                    CapriRuntime.voice.playWakeChime()
+                    if (pt.optDouble("y", 999.0) < 420.0) {
+                        CapriRuntime.emitEvent(JSONObject().apply {
+                            put("type", "avatar.headpat")
+                            put("point", pt)
+                        })
+                    } else {
+                        CapriRuntime.emitEvent(JSONObject().apply {
+                            put("type", "avatar.tap")
+                            put("point", pt)
+                            put("count", 1)
+                            put("pulse", true)
+                            put("tone", "cyan")
+                            put("part", "body")
+                        })
+                    }
+                }
+                true
+            }
 
             // ---- Companion, Colors, Avatar & Overlay ----
             "setCompanionSettings" -> {
@@ -297,7 +347,33 @@ class CapriAndroidBridge(
                 CapriRuntime.screenWatchDelegate?.captureSingleFrameAndAsk(prompt)
                 JSONObject().put("ok", true)
             }
-            "screenSources" -> JSONObject().put("sources", JSONArray().put(JSONObject().put("id", "android_display").put("name", "Android Screen")))
+            "screenSources" -> JSONArray().put(
+                JSONObject()
+                    .put("id", "android_display")
+                    .put("type", "monitor")
+                    .put("label", "Android Screen")
+            )
+            "setScreenSettings" -> prefs.setScreenSettings(argObj)
+            "screenFormCommand" -> {
+                val cmdAction = argObj.optString("action", "state")
+                when (cmdAction) {
+                    "start" -> CapriRuntime.uiDelegate?.onRequestScreenWatchPermission(true)
+                    "stop" -> CapriRuntime.screenWatchDelegate?.stopWatching()
+                    "capture", "ask" -> {
+                        val prompt = argObj.optString("question", "Describe what's on my screen right now.")
+                        CapriRuntime.screenWatchDelegate?.captureSingleFrameAndAsk(prompt)
+                    }
+                }
+                JSONObject().apply {
+                    put("status", CapriRuntime.screenWatchDelegate?.getStatus() ?: JSONObject().put("active", false))
+                    put("sources", JSONArray().put(
+                        JSONObject()
+                            .put("id", "android_display")
+                            .put("type", "monitor")
+                            .put("label", "Android Screen")
+                    ))
+                }
+            }
             "screenshotSound" -> {
                 CapriRuntime.voice.playShutterSound()
                 JSONObject().put("ok", true)
@@ -327,14 +403,50 @@ class CapriAndroidBridge(
                 prefs.clearAllMemories()
                 JSONObject().put("ok", true)
             }
-            "privateMemory" -> prefs.handlePrivateMemory(argObj)
+            "privateMemory" -> {
+                if (argObj.optString("action") == "chat") {
+                    val reply = CapriRuntime.brain.askPrivateChat(
+                        argObj.optString("text", ""),
+                        argObj.optBoolean("allowApi", true)
+                    )
+                    JSONObject().put("text", reply)
+                } else {
+                    prefs.handlePrivateMemory(argObj)
+                }
+            }
+            "privateMemoryStatus" -> prefs.getPrivateMemoryStatus()
 
             // ---- Music Awareness & Android MediaPlayer ----
-            "musicStatus", "spotifyStatus" ->
+            "musicStatus" ->
                 CapriRuntime.mediaDelegate?.getMusicStatus() ?: JSONObject().apply {
-                    put("active", false); put("playing", false); put("phase", "idle")
+                    put("enabled", false); put("captureActive", false); put("hearingMusic", false)
+                    put("phase", "off"); put("settings", prefs.getMusicSettings())
                 }
-            "setMusicSettings" -> prefs.setMusicSettings(argObj)
+            "spotify", "spotifyStatus" -> JSONObject().apply {
+                put("enabled", true)
+                put("prepared", true)
+                put("phase", "idle")
+                put("connection", "connected")
+            }
+            "setSpotifyAccess", "checkSpotify" -> JSONObject().apply {
+                put("enabled", args.optBoolean(0, true))
+                put("prepared", true)
+                put("phase", "idle")
+                put("connection", "connected")
+            }
+            "setMusicSettings" -> {
+                prefs.setMusicSettings(argObj)
+                val status = CapriRuntime.mediaDelegate?.getMusicStatus() ?: JSONObject().apply {
+                    val enabled = argObj.optBoolean("enabled", false)
+                    put("enabled", enabled)
+                    put("captureActive", enabled)
+                    put("hearingMusic", false)
+                    put("phase", if (enabled) "listening" else "off")
+                    put("settings", prefs.getMusicSettings())
+                }
+                CapriRuntime.emitEvent(JSONObject(status.toString()).put("type", "music.status"))
+                status
+            }
             "musicCommand" -> {
                 val cmd = arg0?.toString() ?: "random"
                 when (cmd) {
@@ -346,8 +458,17 @@ class CapriAndroidBridge(
             }
 
             // ---- App Launcher ----
-            "appCatalog" -> CapriRuntime.launcherDelegate?.getAppCatalog() ?: JSONObject().put("apps", JSONArray())
-            "discoverApps" -> CapriRuntime.launcherDelegate?.discoverApps(argObj.optString("query", "")) ?: JSONObject().put("apps", JSONArray())
+            "applicationAccess" -> JSONObject().put("enabled", true)
+            "appCatalog", "grantDiscoveredApp", "updateCatalogApp" ->
+                CapriRuntime.launcherDelegate?.getAppCatalogArray() ?: JSONArray()
+            "discoverApps" -> {
+                val q = if (arg0 is String) arg0 else argObj.optString("query", "")
+                CapriRuntime.launcherDelegate?.discoverAppsArray(q) ?: JSONArray()
+            }
+            "setApplications" -> JSONObject().apply {
+                put("notepad", argObj.optBoolean("notepad", false))
+                put("calculator", argObj.optBoolean("calculator", false))
+            }
             "launchApp" -> {
                 val query = arg0?.toString() ?: ""
                 val launched = CapriRuntime.launcherDelegate?.launchByQuery(query)
@@ -355,11 +476,7 @@ class CapriAndroidBridge(
             }
 
             // ---- Timers & Reminders ----
-            "timeStatus" -> JSONObject().apply {
-                put("timers", prefs.getTimers())
-                put("reminders", JSONArray())
-                put("stopwatches", JSONArray())
-            }
+            "timeStatus" -> buildTimeArray()
             "timeAction" -> handleTimeAction(argObj)
 
             // ---- Windows, Settings UI & Overlay Controls ----
@@ -392,8 +509,39 @@ class CapriAndroidBridge(
             }
             "settingsLoading", "settingsReady", "settingsRendered" -> JSONObject().put("ok", true)
             "startupIntro" -> {
-                if (arg0?.toString() == "done" || arg0?.toString() == "complete") {
-                    prefs.markStartupIntroShown()
+                val cmd = arg0?.toString() ?: ""
+                when (cmd) {
+                    "play" -> if (!prefs.isStartupIntroShown()) "play" else "skip"
+                    "done", "complete", "cancel" -> {
+                        prefs.markStartupIntroShown()
+                        JSONObject().put("ok", true)
+                    }
+                    else -> JSONObject().put("ok", true)
+                }
+            }
+            "resetSettings" -> {
+                val res = prefs.resetAllUiSettings()
+                CapriRuntime.emitEvent(JSONObject().apply {
+                    put("type", "companion.settings")
+                    put("settings", res.optJSONObject("companion"))
+                    put("reset", true)
+                })
+                CapriRuntime.emitEvent(JSONObject().apply {
+                    put("type", "avatar.layout")
+                    put("layout", res.optJSONObject("avatarLayout"))
+                    put("reset", true)
+                })
+                CapriRuntime.overlayDelegate?.notifyColorsChanged()
+                res
+            }
+            "openNotificationListenerSettings" -> {
+                mainHandler.post {
+                    try {
+                        val intent = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).apply {
+                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        }
+                        context.startActivity(intent)
+                    } catch (_: Throwable) {}
                 }
                 JSONObject().put("ok", true)
             }
@@ -403,15 +551,30 @@ class CapriAndroidBridge(
             }
 
             // ---- Safe PC-Disabled Status Stubs (Zero Loading Skeletons) ----
-            "modelStatus" -> JSONObject().put("models", JSONArray()).put("installed", JSONArray()).put("androidCloudOnly", true)
-            "modelDevices" -> JSONObject().put("devices", JSONArray()).put("mode", "cloud")
-            "huggingFaceStatus" -> JSONObject().put("models", JSONArray()).put("hasToken", false)
-            "audioRouting" -> JSONObject().put("routes", JSONObject().put("speaker", "default")).put("devices", JSONArray())
-            "updateStatus" -> JSONObject().put("currentVersion", "1.3.1-android").put("upToDate", true).put("available", false)
+            "modelStatus" -> buildModelStatus()
+            "modelDevices" -> JSONObject().apply {
+                put("devices", JSONArray())
+                put("current", JSONObject().put("language", "cloud").put("voice", "cloud"))
+            }
+            "huggingFaceStatus" -> JSONObject().apply {
+                put("phase", "idle")
+                put("results", JSONArray())
+                put("installed", JSONArray())
+                put("credentials", JSONObject().put("hasToken", false))
+            }
+            "fileAccess" -> JSONObject().apply {
+                put("scopes", JSONArray())
+                put("folders", JSONArray())
+                put("supported", false)
+                put("warning", "")
+            }
+            "fileRecovery" -> JSONArray()
+            "audioRouting", "setAudioRoute" -> buildAudioRouting(prefs)
+            "updateStatus" -> buildUpdatesStatus()
             "githubStatus" -> JSONObject().put("connected", false)
             "discordStatus" -> JSONObject().put("connected", false).put("enabled", false)
             "computerAccessStatus" -> JSONObject().put("enabled", false).put("supported", false)
-            "computerTaskStatus" -> JSONObject().put("running", false)
+            "computerTaskStatus" -> JSONObject().put("running", false).put("active", false).put("phase", "idle")
             "voiceTrainingStatus" -> JSONObject().put("supported", false).put("stage", "idle")
             "developerDiagnostics" -> JSONObject().put("platform", "android").put("version", "1.3.1")
             "resourceMonitorSample" -> JSONObject().put("cpu", 0).put("memoryMb", 0).put("supported", false)
@@ -483,6 +646,10 @@ class CapriAndroidBridge(
         }
 
         // Stream Cloud Brain LLM + Sentence-by-Sentence Voice Pipelining
+        val thinkingSel = prefs.setAvatarSelection("thinking")
+        CapriRuntime.emitEvent(JSONObject().put("type", "avatar.selection").put("selection", thinkingSel))
+        CapriRuntime.overlayDelegate?.setExpression("thinking")
+
         CapriRuntime.voice.resetPipeline()
         CapriRuntime.brain.streamChat(
             userText = userText.ifBlank { "Describe this image." },
@@ -499,6 +666,9 @@ class CapriAndroidBridge(
                 CapriRuntime.voice.flushStreamPipeline()
                 val text = full.ifBlank { "..." }
                 val stored = prefs.appendMessage("assistant", text, id = assistantId, status = "completed")
+                val replySel = prefs.setAvatarSelection("happy")
+                CapriRuntime.emitEvent(JSONObject().put("type", "avatar.selection").put("selection", replySel))
+                CapriRuntime.overlayDelegate?.setExpression("happy")
                 CapriRuntime.overlayDelegate?.showFloatingReply(text)
                 CapriRuntime.emitEvent(JSONObject().apply {
                     put("type", "turn.completed")
@@ -508,6 +678,9 @@ class CapriAndroidBridge(
             },
             onError = { err ->
                 CapriRuntime.voice.stopAll()
+                val errSel = prefs.setAvatarSelection("neutral")
+                CapriRuntime.emitEvent(JSONObject().put("type", "avatar.selection").put("selection", errSel))
+                CapriRuntime.overlayDelegate?.setExpression("neutral")
                 val failedMsg = JSONObject().apply {
                     put("id", assistantId)
                     put("role", "assistant")
@@ -587,36 +760,196 @@ class CapriAndroidBridge(
         }
     }
 
-    private fun handleTimeAction(obj: JSONObject): JSONObject {
-        val action = obj.optString("action", "status")
-        val timers = CapriRuntime.prefs.getTimers()
-        if (action == "create" || action == "start") {
-            val sec = obj.optInt("seconds", 60).coerceAtLeast(1)
-            val label = obj.optString("label", "Timer")
-            timers.put(JSONObject().apply {
-                put("id", UUID.randomUUID().toString())
-                put("label", label)
-                put("durationMs", sec * 1000L)
-                put("endsAt", System.currentTimeMillis() + sec * 1000L)
-            })
-            CapriRuntime.prefs.saveTimers(timers)
-        } else if (action == "remove" || action == "cancel") {
-            val id = obj.optString("id", "")
-            val next = JSONArray()
-            for (i in 0 until timers.length()) {
-                val item = timers.optJSONObject(i) ?: continue
-                if (item.optString("id") != id) next.put(item)
+    private fun buildTimeArray(): JSONArray {
+        val raw = CapriRuntime.prefs.getTimers()
+        val now = System.currentTimeMillis()
+        val out = JSONArray()
+        for (i in 0 until raw.length()) {
+            val item = raw.optJSONObject(i) ?: continue
+            val kind = item.optString("kind", "timer")
+            val title = item.optString("title", item.optString("label", if (kind == "stopwatch") "Stopwatch" else "Timer"))
+            val durationMs = item.optLong("durationMs", 60_000L)
+            val endsAt = item.optLong("endsAt", now + durationMs)
+            val paused = item.optBoolean("paused", false)
+            val pausedRemaining = item.optLong("pausedRemainingMs", (endsAt - now).coerceAtLeast(0L))
+            val remainingMs = if (paused) pausedRemaining else (endsAt - now).coerceAtLeast(0L)
+            val elapsedMs = if (kind == "stopwatch") {
+                if (paused) item.optLong("elapsedMs", 0L)
+                else (now - item.optLong("startedAt", now)).coerceAtLeast(0L)
+            } else 0L
+            val state = when {
+                paused -> "paused"
+                kind != "stopwatch" && remainingMs <= 0L -> "due"
+                else -> "running"
             }
-            CapriRuntime.prefs.saveTimers(next)
+            out.put(JSONObject().apply {
+                put("id", item.optString("id", UUID.randomUUID().toString()))
+                put("kind", kind)
+                put("title", title)
+                put("label", title)
+                put("seconds", (durationMs / 1000L).toInt().coerceAtLeast(1))
+                put("durationMs", durationMs)
+                put("endsAt", endsAt)
+                put("dueAt", endsAt)
+                put("remainingMs", remainingMs)
+                put("elapsedMs", elapsedMs)
+                put("state", state)
+            })
         }
-        return JSONObject().put("timers", CapriRuntime.prefs.getTimers()).put("reminders", JSONArray()).put("stopwatches", JSONArray())
+        return out
+    }
+
+    private fun handleTimeAction(obj: JSONObject): JSONArray {
+        val action = obj.optString("action", "status").lowercase()
+        val timers = CapriRuntime.prefs.getTimers()
+        val now = System.currentTimeMillis()
+        when (action) {
+            "create", "start", "timer", "reminder", "stopwatch" -> {
+                val kind = if (action in listOf("timer", "reminder", "stopwatch")) action else obj.optString("kind", "timer")
+                val sec = obj.optInt("seconds", 300).coerceAtLeast(1)
+                val title = obj.optString("title", obj.optString("label", "")).ifBlank {
+                    when (kind) {
+                        "stopwatch" -> "Stopwatch"
+                        "reminder" -> "Reminder"
+                        else -> "Timer"
+                    }
+                }
+                timers.put(JSONObject().apply {
+                    put("id", UUID.randomUUID().toString())
+                    put("kind", kind)
+                    put("title", title)
+                    put("label", title)
+                    put("durationMs", sec * 1000L)
+                    put("endsAt", now + sec * 1000L)
+                    put("startedAt", now)
+                    put("paused", false)
+                })
+                CapriRuntime.prefs.saveTimers(timers)
+            }
+            "pause" -> {
+                val id = obj.optString("id", "")
+                val next = JSONArray()
+                for (i in 0 until timers.length()) {
+                    val item = timers.optJSONObject(i) ?: continue
+                    if (item.optString("id") == id && !item.optBoolean("paused", false)) {
+                        val rem = (item.optLong("endsAt", now) - now).coerceAtLeast(0L)
+                        val elapsed = (now - item.optLong("startedAt", now)).coerceAtLeast(0L)
+                        item.put("paused", true)
+                        item.put("pausedRemainingMs", rem)
+                        item.put("elapsedMs", elapsed)
+                    }
+                    next.put(item)
+                }
+                CapriRuntime.prefs.saveTimers(next)
+            }
+            "resume" -> {
+                val id = obj.optString("id", "")
+                val next = JSONArray()
+                for (i in 0 until timers.length()) {
+                    val item = timers.optJSONObject(i) ?: continue
+                    if (item.optString("id") == id && item.optBoolean("paused", false)) {
+                        val rem = item.optLong("pausedRemainingMs", 60_000L)
+                        val elapsed = item.optLong("elapsedMs", 0L)
+                        item.put("paused", false)
+                        item.put("endsAt", now + rem)
+                        item.put("startedAt", now - elapsed)
+                    }
+                    next.put(item)
+                }
+                CapriRuntime.prefs.saveTimers(next)
+            }
+            "reset" -> {
+                val id = obj.optString("id", "")
+                val next = JSONArray()
+                for (i in 0 until timers.length()) {
+                    val item = timers.optJSONObject(i) ?: continue
+                    if (item.optString("id") == id) {
+                        item.put("startedAt", now)
+                        item.put("elapsedMs", 0L)
+                        item.put("endsAt", now + item.optLong("durationMs", 60_000L))
+                    }
+                    next.put(item)
+                }
+                CapriRuntime.prefs.saveTimers(next)
+            }
+            "snooze" -> {
+                val id = obj.optString("id", "")
+                val next = JSONArray()
+                for (i in 0 until timers.length()) {
+                    val item = timers.optJSONObject(i) ?: continue
+                    if (item.optString("id") == id) {
+                        item.put("paused", false)
+                        item.put("endsAt", now + 300_000L)
+                    }
+                    next.put(item)
+                }
+                CapriRuntime.prefs.saveTimers(next)
+            }
+            "remove", "cancel", "dismiss" -> {
+                val id = obj.optString("id", "")
+                val next = JSONArray()
+                for (i in 0 until timers.length()) {
+                    val item = timers.optJSONObject(i) ?: continue
+                    if (item.optString("id") != id) next.put(item)
+                }
+                CapriRuntime.prefs.saveTimers(next)
+            }
+        }
+        val out = buildTimeArray()
+        CapriRuntime.emitEvent(JSONObject().put("type", "time.changed").put("objects", out))
+        return out
+    }
+
+    private fun buildModelStatus(): JSONObject = JSONObject().apply {
+        put("profiles", JSONArray())
+        put("models", JSONArray())
+        put("current", "")
+        put("nativeActive", true)
+        put("nativeModel", "Cloud API")
+        put("remoteActive", true)
+        put("contextTokens", 128000)
+        put("contextChoices", JSONArray(listOf(32768, 65536, 131072)))
+        put("phase", "idle")
+        put("androidCloudOnly", true)
+        put("setupRequired", false)
+        put("ready", true)
+    }
+
+    private fun buildUpdatesStatus(): JSONObject = JSONObject().apply {
+        put("current", "v1.3.1")
+        put("currentVersion", "1.3.1-android")
+        put("mode", "archive")
+        put("phase", "current")
+        put("automatic", false)
+        put("experimental", false)
+        put("upToDate", true)
+        put("available", false)
+    }
+
+    private fun buildAudioRouting(prefs: CapriPrefsStore): JSONObject = JSONObject().apply {
+        val mic = JSONObject().put("deviceId", "default").put("deviceLabel", "Android Microphone")
+        put("routes", JSONObject().put("speaker", "").put("microphone", "default"))
+        put("routeLabels", JSONObject())
+        put("devices", JSONObject().apply {
+            put("endpoints", JSONArray())
+            put("inputs", JSONArray())
+            put("outputs", JSONArray())
+            put("callOutputs", JSONArray())
+        })
+        put("microphone", mic)
+        put("voiceVolume", (prefs.getVoiceVolume() * 100.0).toInt().coerceIn(0, 100))
     }
 
     private fun buildBootstrapPayload(): JSONObject {
         val prefs = CapriRuntime.prefs
         val catalog = getRuntimeCatalog()
-        val extras = prefs.getDefaultBootstrapExtras()
         val langs = prefs.getLanguages()
+        val speech = prefs.getSpeechSettings()
+        val voiceApiEnabled = prefs.getVoiceApiStatus().optBoolean("enabled", false)
+        val music = CapriRuntime.mediaDelegate?.getMusicStatus() ?: JSONObject().apply {
+            put("enabled", false); put("captureActive", false); put("hearingMusic", false)
+            put("phase", "off"); put("settings", prefs.getMusicSettings())
+        }
 
         return JSONObject().apply {
             put("androidPlatform", true)
@@ -625,20 +958,21 @@ class CapriAndroidBridge(
             put("thinking", JSONObject().put("enabled", prefs.getThinkingMode()))
             put("coding", JSONObject().put("enabled", false))
             put("internet", JSONObject().put("enabled", prefs.getInternetMode()))
-            put("time", JSONObject().put("timers", prefs.getTimers()).put("reminders", JSONArray()).put("stopwatches", JSONArray()))
+            put("time", buildTimeArray())
             put("inference", prefs.getInferenceSummary())
             put("windowSettings", JSONObject().put("alwaysOnTop", true).put("focusMode", false).put("avatarOnly", false))
             if (role == "settings") {
-                put("loginStartup", JSONObject().put("enabled", false).put("supported", false))
+                put("loginStartup", JSONObject().put("available", false).put("enabled", false).put("supported", false))
             }
-            put("callCamera", JSONObject().put("enabled", false).put("supported", false))
+            put("callCamera", JSONObject().put("enabled", false).put("supported", false).put("background", JSONObject()))
             put("settingsVersions", prefs.getRevisionsJson())
-            put("screenSettings", extras.optJSONObject("screenSettings"))
-            put("spotify", JSONObject().put("connected", true).put("enabled", true))
-            put("models", JSONObject().put("models", JSONArray()).put("androidCloudOnly", true))
+            put("screenSettings", prefs.getScreenSettings())
+            put("screenObservation", JSONObject().put("phase", "idle"))
+            put("spotify", JSONObject().put("enabled", true).put("prepared", true).put("phase", "idle").put("connection", "connected"))
+            put("models", buildModelStatus())
             put("modelIdlePolicy", JSONObject().put("unloadMinutes", 0))
             put("modelMemory", JSONObject().put("usedPercent", 0))
-            put("updates", JSONObject().put("currentVersion", "1.3.1-android").put("upToDate", true))
+            put("updates", buildUpdatesStatus())
             if (role == "companion") {
                 put("messages", prefs.getMessages())
                 put("offerPatchNotes", false)
@@ -647,7 +981,7 @@ class CapriAndroidBridge(
             }
             put("companion", prefs.getCompanionSettings())
             put("startup", JSONObject().put("phase", "ready").put("ready", true))
-            put("backend", JSONObject().put("phase", "ready").put("ready", true))
+            put("backend", JSONObject().put("phase", "ready").put("ready", true).put("message", "Ready"))
             put("power", JSONObject().put("phase", "awake"))
             put("warning", JSONObject.NULL)
             put("artwork", catalog.optJSONObject("artwork") ?: JSONObject().put("mode", "capri"))
@@ -660,22 +994,25 @@ class CapriAndroidBridge(
                 put("avatarGallery", catalog.optJSONObject("avatarGallery") ?: JSONObject())
             }
             put("musicArtwork", catalog.optJSONObject("musicArtwork") ?: JSONObject())
-            put("musicListening", CapriRuntime.mediaDelegate?.getMusicStatus() ?: JSONObject().put("active", false).put("playing", false))
-            put("audioRouting", JSONObject().put("routes", JSONObject().put("speaker", "default")))
+            put("musicListening", music)
+            put("audioRouting", buildAudioRouting(prefs))
             put("startupIntro", if (!prefs.isStartupIntroShown()) catalog.opt("startupIntro") ?: JSONObject.NULL else JSONObject.NULL)
             put("avatar", prefs.getAvatarState())
-            put("avatarLayout", JSONObject().put("edge", "bottom").put("mode", "standing"))
-            put("dimming", extras.optJSONObject("dimming"))
+            put("avatarLayout", prefs.getAvatarLayout())
+            put("dimming", prefs.getDimming())
             put("voice", JSONObject().apply {
                 put("enabled", prefs.isVoiceEnabled())
-                put("volume", prefs.getVoiceVolume())
+                put("volume", (prefs.getVoiceVolume() * 100.0).toInt().coerceIn(0, 100))
                 put("available", true)
+                put("ready", true)
+                put("source", if (voiceApiEnabled) "api" else "local")
+                put("language", langs.optString("speech", "en"))
             })
-            put("speech", prefs.getSpeechSettings())
+            put("speech", speech)
             put("microphone", JSONObject().apply {
                 put("available", true)
                 put("active", false)
-                put("microphoneGain", 1.0)
+                put("microphoneGain", speech.optInt("microphoneGain", 100))
                 put("resumeAfterRestart", false)
             })
             put("presence", JSONObject().put("pinned", false))
@@ -687,9 +1024,14 @@ class CapriAndroidBridge(
             put("speechPlatform", "android")
             put("recognitionAvailability", JSONObject().put("available", true))
             put("speechAvailability", JSONObject().put("en", true).put("ru", true))
-            put("speechInstallation", JSONObject().put("installing", false))
-            put("fileAccess", JSONObject().put("folders", JSONArray()).put("supported", false))
-            put("applications", CapriRuntime.launcherDelegate?.getAppCatalog() ?: JSONObject().put("apps", JSONArray()))
+            put("speechInstallation", JSONObject().put("installing", false).put("phase", "idle"))
+            put("fileAccess", JSONObject().apply {
+                put("scopes", JSONArray())
+                put("folders", JSONArray())
+                put("supported", false)
+                put("warning", "")
+            })
+            put("applications", JSONObject().put("notepad", false).put("calculator", false))
             put("applicationAccess", JSONObject().put("enabled", true))
             put("initiative", prefs.getInitiativeSettings())
             put("awareness", JSONObject().apply {
@@ -698,6 +1040,8 @@ class CapriAndroidBridge(
                 put("scheduling", JSONObject().put("reason", "ready").put("nextAt", System.currentTimeMillis() + 60_000L))
             })
             put("screen", CapriRuntime.screenWatchDelegate?.getStatus() ?: JSONObject().put("watching", false))
+            put("overlayActive", prefs.isOverlayActive())
+            put("overlayTouchLocked", prefs.isOverlayTouchLocked())
         }
     }
 }

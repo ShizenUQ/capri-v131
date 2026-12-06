@@ -104,23 +104,26 @@ class CapriPrefsStore(context: Context) {
     }
 
     fun saveInferenceConnection(input: JSONObject): JSONObject {
-        val conn = input.optJSONObject("connection") ?: input
+        val conn = input.optJSONObject("settings") ?: input.optJSONObject("connection") ?: input
         val rawKey = input.optString("key", conn.optString("apiKey", "")).trim()
-        var id = conn.optString("id", "").trim()
+        var id = input.optString("id", conn.optString("id", "")).trim()
         if (id.isEmpty()) id = UUID.randomUUID().toString()
 
-        val provider = conn.optString("provider", "gemini").ifBlank { "custom" }
+        val provider = conn.optString("provider", input.optString("provider", "gemini")).ifBlank { "custom" }
         val baseUrl = CapriBrainClient.normalizeBaseUrl(
-            conn.optString("baseUrl", defaultBaseUrlForProvider(provider))
+            conn.optString("baseUrl", input.optString("baseUrl", defaultBaseUrlForProvider(provider)))
         )
-        val model = conn.optString("model", defaultModelForProvider(provider))
+        val model = conn.optString("model", input.optString("model", defaultModelForProvider(provider)))
             .ifBlank { defaultModelForProvider(provider) }
-        val name = conn.optString("name", "").ifBlank { displayNameForProvider(provider, baseUrl) }
+        val name = input.optString("name", conn.optString("name", ""))
+            .trim()
+            .ifBlank { displayNameForProvider(provider, baseUrl) }
 
         if (rawKey.isNotEmpty()) {
             saveApiKey(id, rawKey)
         }
         val hasKey = getApiKey(id).isNotEmpty()
+        val ctxTokens = conn.optInt("contextTokens", conn.optInt("contextLimit", 128000))
 
         val record = JSONObject().apply {
             put("id", id)
@@ -130,8 +133,10 @@ class CapriPrefsStore(context: Context) {
             put("model", model)
             put("tools", conn.optBoolean("tools", true))
             put("vision", conn.optBoolean("vision", true))
-            put("contextLimit", conn.optInt("contextLimit", 128000))
+            put("contextTokens", ctxTokens)
+            put("contextLimit", ctxTokens)
             put("hasKey", hasKey)
+            put("canConnect", hasKey)
         }
 
         val existing = getInferenceConnections()
@@ -184,18 +189,25 @@ class CapriPrefsStore(context: Context) {
         for (i in 0 until conns.length()) {
             val item = conns.optJSONObject(i) ?: continue
             val cid = item.optString("id", "")
+            val hasKey = getApiKey(cid).isNotEmpty()
+            val ctxTokens = item.optInt("contextTokens", item.optInt("contextLimit", 128000))
             val copy = JSONObject(item.toString()).apply {
-                put("hasKey", getApiKey(cid).isNotEmpty())
+                put("hasKey", hasKey)
+                put("canConnect", hasKey)
+                put("contextTokens", ctxTokens)
                 put("active", cid == activeId)
             }
             sanitized.put(copy)
         }
         val activeHasKey = activeId.isNotEmpty() && getApiKey(activeId).isNotEmpty()
         return JSONObject().apply {
+            put("profiles", sanitized)
             put("connections", sanitized)
             put("activeId", activeId)
             put("remote", active != null && activeHasKey)
             put("setupRequired", active == null || !activeHasKey)
+            put("secureStorage", true)
+            put("localModel", "")
             put("model", active?.optString("model", "gemini-3.5-flash-lite") ?: "gemini-3.5-flash-lite")
             put("provider", active?.optString("provider", "gemini") ?: "gemini")
             put("baseUrl", active?.optString("baseUrl", defaultBaseUrlForProvider("gemini")) ?: defaultBaseUrlForProvider("gemini"))
@@ -337,7 +349,13 @@ class CapriPrefsStore(context: Context) {
         val base = defaultCompanionSettings()
         if (raw.isNullOrBlank()) return base
         return try {
-            mergeJson(base, JSONObject(raw))
+            val stored = JSONObject(raw)
+            // Migrate off legacy nested buckets so flat keys prevail cleanly
+            stored.remove("theme")
+            stored.remove("glitch")
+            stored.remove("teleport")
+            stored.remove("motion")
+            mergeJson(base, stored)
         } catch (_: Throwable) {
             base
         }
@@ -355,49 +373,115 @@ class CapriPrefsStore(context: Context) {
     }
 
     private fun defaultCompanionSettings(): JSONObject = JSONObject().apply {
+        put("windowLayout", "vertical")
+        put("horizontalMonitorPosition", "between")
+        put("restoreFromTrayOnWake", true)
+        put("wakeSound", "tone")
+        put("wakePhrase", "Hey Capri")
+        put("wakeVolume", 0.8)
+        put("followUp", true)
+        put("followUpAfterAnyReply", false)
+        put("followUpSeconds", 12)
+        put("conversationMode", false)
         put("microphoneOnStart", false)
+        put("freshContext", false)
+        put("unrestrictedConversation", false)
+        put("wildCloseAiTabs", false)
+        put("wildDesktopPranks", false)
+        put("wakeOnReminder", true)
+        put("expandOnReply", true)
+        put("replyAnimation", false)
+        put("replyAutoHide", true)
+        put("replyAutoHideSeconds", 8)
+        put("minimizedChip", true)
+        put("detachedStyle", "character")
+        put("floatEnabled", true)
+        put("floatAmplitude", 6)
+        put("floatPeriodSeconds", 10)
+        put("memoryMonitor", false)
+        put("processGraphs", false)
+        put("memoryStyle", "rings")
+        put("memoryIntervalSeconds", 3)
+        put("graphMetrics", JSONArray(listOf("cpu", "gpu", "ram", "vram")))
+        put("meterMetrics", JSONArray(listOf("cpu", "gpu", "ram", "vram")))
+        put("glitchEnabled", true)
+        put("glitchStrength", 65)
+        put("glitchIntervalSeconds", 35)
+        put("glitchEvents", true)
+        put("teleportStyle", "lightning")
+        put("teleportTravelMs", 380)
+        put("teleportColor", "#68eeff")
+        put("teleportReducedFlash", false)
+        put("teleportIntensity", 80)
+        put("teleportJaggedness", 60)
+        put("teleportBranches", 4)
+        put("teleportThickness", 3)
+        put("teleportGlow", 12)
+        put("teleportSparkAmount", 24)
+        put("teleportSparkTravel", 45)
+        put("sandevistanHoldMs", 420)
+        put("sandevistanCopies", 5)
+        put("sandevistanHue", 188)
+        put("sandevistanHueStep", 24)
+        put("sandevistanTint", 72)
+        put("teleportSound", "spark")
+        put("avatarDragTether", true)
+        put("avatarDragTetherColor", "#68eeff")
+        put("avatarDragTetherIntensity", 45)
+        put("avatarDragTetherChaos", 55)
+        put("avatarDragTetherDeadZone", 30)
+        put("avatarRoaming", false)
+        put("avatarRoamCursorPranks", false)
+        put("avatarRoamMonitors", false)
+        put("avatarRoamIntervalSeconds", 45)
+        put("avatarSnapRadius", 48)
+        put("avatarTapGapSeconds", 0.25)
         put("showStarterTips", true)
-        put("theme", JSONObject().apply {
+        put("communicationStyle", "neutral")
+        put("interfaceTheme", JSONObject().apply {
             put("preset", "capri")
-        })
-        put("glitch", JSONObject().apply {
-            put("enabled", true)
-            put("intensity", 0.55)
-            put("crt", true)
-        })
-        put("teleport", JSONObject().apply {
-            put("style", "lightning")
-            put("color", "#68eeff")
-            put("intensity", 0.8)
-            put("sound", "spark")
-            put("sandevistanCopies", 5)
-            put("sandevistanHoldMs", 420)
-            put("sandevistanHue", 188)
-            put("sandevistanHueStep", 24)
-            put("sandevistanTint", 0.72)
+            put("hue", 174)
+            put("saturation", 84)
+            put("backgroundHue", 174)
+            put("backgroundSaturation", 40)
+            put("backgroundBrightness", 8)
+            put("panelHue", JSONObject.NULL)
+            put("panelSaturation", JSONObject.NULL)
         })
         put("avatarColors", JSONObject().apply {
             put("enabled", false)
-            put("hair", "#2bf2d6")
             put("greenBody", "#2af598")
             put("redBody", "#ff003d")
-        })
-        put("motion", JSONObject().apply {
-            put("enabled", true)
-            put("amplitude", 6)
-            put("periodSec", 10)
+            put("hair", "#2bf2d6")
         })
     }
 
     fun getAvatarColors(): JSONObject =
         getCompanionSettings().optJSONObject("avatarColors") ?: JSONObject()
 
+    fun getAvatarRevision(): Int = plainPrefs.getInt("avatar_revision", 1)
+
+    fun setAvatarSelection(id: String): JSONObject {
+        val cleanId = id.ifBlank { "neutral" }
+        val nextRev = getAvatarRevision() + 1
+        plainPrefs.edit()
+            .putString("avatar_id", cleanId)
+            .putString("avatar_frame_id", cleanId)
+            .putString("avatar_expression", cleanId)
+            .putInt("avatar_revision", nextRev)
+            .apply()
+        return getAvatarState()
+    }
+
     fun getAvatarState(): JSONObject {
         val colors = getAvatarColors()
         val artKey = computeArtKey(colors)
+        val id = plainPrefs.getString("avatar_id", "neutral") ?: "neutral"
         return JSONObject().apply {
-            put("frameId", plainPrefs.getString("avatar_frame_id", "neutral") ?: "neutral")
-            put("expression", plainPrefs.getString("avatar_expression", "neutral") ?: "neutral")
+            put("id", id)
+            put("revision", getAvatarRevision())
+            put("frameId", plainPrefs.getString("avatar_frame_id", id) ?: id)
+            put("expression", plainPrefs.getString("avatar_expression", id) ?: id)
             put("artKey", artKey)
             put("colors", colors)
             put("overlayActive", isOverlayActive())
@@ -407,10 +491,10 @@ class CapriPrefsStore(context: Context) {
 
     fun computeArtKey(colors: JSONObject = getAvatarColors()): String {
         if (!colors.optBoolean("enabled", false)) return ""
-        val h = colors.optString("hair", "#2bf2d6").removePrefix("#").lowercase()
         val g = colors.optString("greenBody", "#2af598").removePrefix("#").lowercase()
         val r = colors.optString("redBody", "#ff003d").removePrefix("#").lowercase()
-        val hex = (h + g + r).filter { it in '0'..'9' || it in 'a'..'f' }
+        val h = colors.optString("hair", "#2bf2d6").removePrefix("#").lowercase()
+        val hex = (g + r + h).filter { it in '0'..'9' || it in 'a'..'f' }
         return if (hex.length == 18) hex else ""
     }
 
@@ -431,35 +515,60 @@ class CapriPrefsStore(context: Context) {
 
     fun getVoiceEffects(): JSONObject {
         val raw = plainPrefs.getString("voice_effects", null)
-        return if (!raw.isNullOrBlank()) {
-            try { JSONObject(raw) } catch (_: Throwable) { defaultVoiceEffects() }
-        } else defaultVoiceEffects()
+        val parsed = if (!raw.isNullOrBlank()) {
+            try { JSONObject(raw) } catch (_: Throwable) { JSONObject() }
+        } else JSONObject()
+        return sanitizeVoiceEffects(parsed)
     }
 
     fun setVoiceEffects(value: JSONObject): JSONObject {
-        val merged = mergeJson(getVoiceEffects(), value)
+        val merged = sanitizeVoiceEffects(mergeJson(getVoiceEffects(), value))
         plainPrefs.edit().putString("voice_effects", merged.toString()).apply()
         return merged
     }
 
+    private fun sanitizeVoiceEffects(src: JSONObject): JSONObject {
+        val def = defaultVoiceEffects()
+        return JSONObject().apply {
+            put("enabled", src.optBoolean("enabled", def.optBoolean("enabled")))
+            put("preset", src.optString("preset", "clean").ifBlank { "clean" })
+            put("pitch", src.optInt("pitch", 0).coerceIn(-12, 12))
+            put("intensity", src.optInt("intensity", 40).coerceIn(0, 100))
+            put("mix", src.optInt("mix", 25).coerceIn(0, 100))
+            put("reverb", src.optInt("reverb", 0).coerceIn(0, 100))
+            put("delay", src.optInt("delay", 0).coerceIn(0, 100))
+            put("filter", src.optInt("filter", 0).coerceIn(0, 100))
+            put("glitch", src.optInt("glitch", 0).coerceIn(0, 100))
+            put("electronicMix", src.optInt("electronicMix", 0).coerceIn(0, 100))
+            put("carrierHz", src.optInt("carrierHz", 60).coerceIn(30, 120))
+        }
+    }
+
     private fun defaultVoiceEffects(): JSONObject = JSONObject().apply {
+        put("enabled", false)
         put("preset", "clean")
-        put("pitch", 1.0)
-        put("intensity", 0.5)
-        put("mix", 0.4)
-        put("carrierHz", 80)
+        put("pitch", 0)
+        put("intensity", 40)
+        put("mix", 25)
+        put("reverb", 0)
+        put("delay", 0)
+        put("filter", 0)
+        put("glitch", 0)
+        put("electronicMix", 0)
+        put("carrierHz", 60)
     }
 
     fun getSpeechSettings(): JSONObject {
         val raw = plainPrefs.getString("speech_settings", null)
-        return if (!raw.isNullOrBlank()) {
-            try { JSONObject(raw) } catch (_: Throwable) { defaultSpeechSettings() }
-        } else defaultSpeechSettings()
+        val parsed = if (!raw.isNullOrBlank()) {
+            try { JSONObject(raw) } catch (_: Throwable) { JSONObject() }
+        } else JSONObject()
+        return sanitizeSpeechSettings(parsed)
     }
 
     fun setSpeechSettings(value: JSONObject): JSONObject {
         val payload = value.optJSONObject("payload") ?: value
-        val merged = mergeJson(getSpeechSettings(), payload)
+        val merged = sanitizeSpeechSettings(mergeJson(getSpeechSettings(), payload))
         plainPrefs.edit().putString("speech_settings", merged.toString()).apply()
         val rev = bumpRevision("speech")
         return JSONObject().apply {
@@ -468,12 +577,20 @@ class CapriPrefsStore(context: Context) {
         }
     }
 
+    private fun sanitizeSpeechSettings(src: JSONObject): JSONObject {
+        val pause = ((src.optDouble("trailingSilenceSeconds", 1.0) * 10.0).let { Math.round(it) } / 10.0)
+            .coerceIn(0.5, 5.0)
+        val rawGain = src.optInt("microphoneGain", 100)
+        val gain = if (rawGain <= 5 && src.has("enabled")) 100 else rawGain.coerceIn(0, 800)
+        return JSONObject().apply {
+            put("trailingSilenceSeconds", pause)
+            put("microphoneGain", gain)
+        }
+    }
+
     private fun defaultSpeechSettings(): JSONObject = JSONObject().apply {
-        put("enabled", true)
-        put("autoSend", true)
-        put("wakeWordEnabled", false)
-        put("microphoneGain", 1.0)
-        put("provider", "android")
+        put("trailingSilenceSeconds", 1.0)
+        put("microphoneGain", 100)
     }
 
     // ---- Languages ----
@@ -697,49 +814,84 @@ class CapriPrefsStore(context: Context) {
 
     // ---- Private Memory Vault ----
 
+    @Volatile
+    private var privateUnlockedUntil: Long = 0L
+
+    private fun isPrivateUnlocked(): Boolean = System.currentTimeMillis() < privateUnlockedUntil
+
     fun getPrivateMemoryStatus(): JSONObject {
-        val configured = !encryptedPrefs.getString("private_pin_hash", null).isNullOrBlank()
+        val exists = !encryptedPrefs.getString("private_pw_hash", null).isNullOrBlank()
+        val unlocked = exists && isPrivateUnlocked()
         return JSONObject().apply {
-            put("configured", configured)
-            put("unlocked", !configured)
-            put("items", if (!configured) getPrivateNotes() else JSONArray())
+            put("exists", exists)
+            put("unlocked", unlocked)
+            put("busy", false)
         }
     }
 
-    fun handlePrivateMemory(value: JSONObject): JSONObject {
+    fun handlePrivateMemory(value: JSONObject): Any {
         val action = value.optString("action", "status")
-        val pin = value.optString("pin", "")
+        val password = value.optString("password", "")
         when (action) {
-            "setup", "setPin" -> {
-                if (pin.length >= 4) {
-                    encryptedPrefs.edit().putString("private_pin_hash", pin.hashCode().toString()).apply()
+            "create" -> {
+                if (password.length < 8) {
+                    throw IllegalStateException("Use a password with at least 8 characters.")
                 }
+                encryptedPrefs.edit().putString("private_pw_hash", sha256(password)).apply()
+                privateUnlockedUntil = System.currentTimeMillis() + 5 * 60_000L
+                return getPrivateMemoryStatus()
             }
             "unlock" -> {
-                val saved = encryptedPrefs.getString("private_pin_hash", "") ?: ""
-                val ok = saved.isEmpty() || saved == pin.hashCode().toString()
-                return JSONObject().apply {
-                    put("configured", saved.isNotEmpty())
-                    put("unlocked", ok)
-                    put("error", if (ok) JSONObject.NULL else "Incorrect PIN")
-                    put("items", if (ok) getPrivateNotes() else JSONArray())
+                val saved = encryptedPrefs.getString("private_pw_hash", "") ?: ""
+                if (saved.isEmpty()) {
+                    throw IllegalStateException("Create a private memory password first.")
                 }
+                if (saved != sha256(password)) {
+                    throw IllegalStateException("Incorrect password.")
+                }
+                privateUnlockedUntil = System.currentTimeMillis() + 5 * 60_000L
+                return getPrivateMemoryStatus()
+            }
+            "lock" -> {
+                privateUnlockedUntil = 0L
+                return getPrivateMemoryStatus()
+            }
+            "password" -> {
+                val oldPw = value.optString("oldPassword", "")
+                val saved = encryptedPrefs.getString("private_pw_hash", "") ?: ""
+                if (saved != sha256(oldPw)) {
+                    throw IllegalStateException("Current password is incorrect.")
+                }
+                if (password.length < 8) {
+                    throw IllegalStateException("Use a password with at least 8 characters.")
+                }
+                encryptedPrefs.edit().putString("private_pw_hash", sha256(password)).apply()
+                privateUnlockedUntil = System.currentTimeMillis() + 5 * 60_000L
+                return getPrivateMemoryStatus()
+            }
+            "list" -> {
+                if (!isPrivateUnlocked()) throw IllegalStateException("Private memory is locked.")
+                privateUnlockedUntil = System.currentTimeMillis() + 5 * 60_000L
+                return getPrivateNotes()
             }
             "add" -> {
+                if (!isPrivateUnlocked()) throw IllegalStateException("Private memory is locked.")
+                privateUnlockedUntil = System.currentTimeMillis() + 5 * 60_000L
+                val txt = value.optString("text", "").trim()
                 val notes = getPrivateNotes()
-                notes.put(JSONObject().apply {
-                    put("id", UUID.randomUUID().toString())
-                    put("text", value.optString("text", ""))
-                    put("createdAt", System.currentTimeMillis())
-                })
-                encryptedPrefs.edit().putString("private_notes", notes.toString()).apply()
-                return JSONObject().apply {
-                    put("configured", true)
-                    put("unlocked", true)
-                    put("items", notes)
+                if (txt.isNotEmpty()) {
+                    notes.put(JSONObject().apply {
+                        put("id", UUID.randomUUID().toString())
+                        put("text", txt)
+                        put("createdAt", System.currentTimeMillis())
+                    })
+                    encryptedPrefs.edit().putString("private_notes", notes.toString()).apply()
                 }
+                return notes
             }
             "remove" -> {
+                if (!isPrivateUnlocked()) throw IllegalStateException("Private memory is locked.")
+                privateUnlockedUntil = System.currentTimeMillis() + 5 * 60_000L
                 val target = value.optString("id", "")
                 val notes = getPrivateNotes()
                 val next = JSONArray()
@@ -748,14 +900,18 @@ class CapriPrefsStore(context: Context) {
                     if (item.optString("id") != target) next.put(item)
                 }
                 encryptedPrefs.edit().putString("private_notes", next.toString()).apply()
-                return JSONObject().apply {
-                    put("configured", true)
-                    put("unlocked", true)
-                    put("items", next)
-                }
+                return next
             }
         }
         return getPrivateMemoryStatus()
+    }
+
+    private fun sha256(text: String): String = try {
+        java.security.MessageDigest.getInstance("SHA-256")
+            .digest(text.toByteArray(Charsets.UTF_8))
+            .joinToString("") { "%02x".format(it) }
+    } catch (_: Throwable) {
+        text.hashCode().toString()
     }
 
     private fun getPrivateNotes(): JSONArray {
@@ -802,15 +958,111 @@ class CapriPrefsStore(context: Context) {
         plainPrefs.edit().putBoolean("startup_intro_done", true).apply()
     }
 
+    fun getDimming(): JSONObject {
+        val raw = plainPrefs.getString("dimming_settings", null)
+        val obj = if (!raw.isNullOrBlank()) {
+            try { JSONObject(raw) } catch (_: Throwable) { JSONObject() }
+        } else JSONObject()
+        return JSONObject().apply {
+            put("enabled", obj.optBoolean("enabled", false))
+            put("level", obj.optInt("level", 35).coerceIn(0, 85))
+            put("softness", obj.optInt("softness", 140).coerceIn(0, 320))
+        }
+    }
+
+    fun setDimming(value: JSONObject): JSONObject {
+        val next = JSONObject().apply {
+            put("enabled", value.optBoolean("enabled", false))
+            put("level", value.optInt("level", 35).coerceIn(0, 85))
+            put("softness", value.optInt("softness", 140).coerceIn(0, 320))
+        }
+        plainPrefs.edit().putString("dimming_settings", next.toString()).apply()
+        return next
+    }
+
+    fun getScreenSettings(): JSONObject {
+        val raw = plainPrefs.getString("screen_settings", null)
+        val obj = if (!raw.isNullOrBlank()) {
+            try { JSONObject(raw) } catch (_: Throwable) { JSONObject() }
+        } else JSONObject()
+        return JSONObject().apply {
+            put("intervalMs", obj.optLong("intervalMs", 10000L).coerceIn(1000L, 120000L))
+            put("durationMs", obj.optLong("durationMs", 600000L).coerceIn(60000L, 7200000L))
+        }
+    }
+
+    fun setScreenSettings(value: JSONObject): JSONObject {
+        val next = JSONObject().apply {
+            put("intervalMs", value.optLong("intervalMs", 10000L).coerceIn(1000L, 120000L))
+            put("durationMs", value.optLong("durationMs", 600000L).coerceIn(60000L, 7200000L))
+        }
+        plainPrefs.edit().putString("screen_settings", next.toString()).apply()
+        return next
+    }
+
+    fun getAvatarLayout(): JSONObject {
+        val raw = plainPrefs.getString("avatar_layout", null)
+        val obj = if (!raw.isNullOrBlank()) {
+            try { JSONObject(raw) } catch (_: Throwable) { JSONObject() }
+        } else JSONObject()
+        return JSONObject().apply {
+            put("x", obj.optDouble("x", 0.5).coerceIn(0.0, 1.0))
+            put("y", obj.optDouble("y", 1.0).coerceIn(0.0, 1.0))
+            put("zoom", obj.optDouble("zoom", 1.15).coerceIn(0.6, 3.0))
+            if (obj.optString("framing", "") == "full") {
+                put("framing", "full")
+            }
+        }
+    }
+
+    fun setAvatarLayout(value: JSONObject): JSONObject {
+        val next = JSONObject().apply {
+            put("x", value.optDouble("x", 0.5).coerceIn(0.0, 1.0))
+            put("y", value.optDouble("y", 1.0).coerceIn(0.0, 1.0))
+            put("zoom", value.optDouble("zoom", 1.15).coerceIn(0.6, 3.0))
+            if (value.optString("framing", "") == "full") {
+                put("framing", "full")
+            }
+        }
+        plainPrefs.edit().putString("avatar_layout", next.toString()).apply()
+        return next
+    }
+
+    fun resetAllUiSettings(): JSONObject {
+        plainPrefs.edit()
+            .remove("companion_settings")
+            .remove("dimming_settings")
+            .remove("avatar_layout")
+            .remove("voice_effects")
+            .remove("speech_settings")
+            .remove("initiative_settings")
+            .remove("screen_settings")
+            .remove("music_settings")
+            .apply()
+        bumpRevision("companion")
+        bumpRevision("speech")
+        bumpRevision("initiative")
+        return JSONObject().apply {
+            put("companion", getCompanionSettings())
+            put("dimming", getDimming())
+            put("avatarLayout", getAvatarLayout())
+            put("voiceEffects", getVoiceEffects())
+            put("speech", getSpeechSettings())
+            put("initiative", getInitiativeSettings())
+            put("screenSettings", getScreenSettings())
+            put("musicListening", CapriRuntime.mediaDelegate?.getMusicStatus() ?: JSONObject())
+            put("loginStartup", JSONObject().put("available", false).put("enabled", false))
+            put("alwaysOnTop", true)
+            put("portrait", false)
+            put("computerAppearance", JSONObject())
+            put("settingsVersions", getRevisionsJson())
+        }
+    }
+
     fun getDefaultBootstrapExtras(): JSONObject = JSONObject().apply {
-        put("dimming", JSONObject().apply {
-            put("enabled", false)
-            put("opacity", 0.35)
-        })
-        put("screenSettings", JSONObject().apply {
-            put("enabled", true)
-            put("visionModel", true)
-        })
+        put("dimming", getDimming())
+        put("screenSettings", getScreenSettings())
+        put("avatarLayout", getAvatarLayout())
     }
 
     // ---- Helpers ----

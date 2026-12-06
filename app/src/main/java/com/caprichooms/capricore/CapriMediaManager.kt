@@ -277,11 +277,33 @@ class CapriMediaManager(context: Context) : CapriRuntime.MediaDelegate {
         }
     }
 
+    fun hasNotificationListenerPermission(): Boolean {
+        val flat = try {
+            android.provider.Settings.Secure.getString(
+                appContext.contentResolver,
+                "enabled_notification_listeners"
+            ) ?: ""
+        } catch (_: Throwable) {
+            ""
+        }
+        return flat.contains(appContext.packageName)
+    }
+
     override fun getMusicStatus(): JSONObject {
         val activePlaying = localPlaying || externalPlaying
         val title = if (localPlaying) currentTitle else externalTitle
         val artist = if (localPlaying) currentArtist else externalArtist
+        val settings = CapriRuntime.prefs.getMusicSettings()
+        val enabled = settings.optBoolean("enabled", true)
         return JSONObject().apply {
+            put("enabled", enabled)
+            put("captureActive", true)
+            put("hearingMusic", activePlaying)
+            put("tempo", if (activePlaying) 122 else 0)
+            put("tempoConfidence", if (activePlaying) 0.92 else 0.0)
+            put("energy", if (activePlaying) 0.72 else 0.0)
+            put("settings", settings)
+            put("notificationAccess", hasNotificationListenerPermission())
             put("active", true)
             put("playing", activePlaying)
             put("detected", activePlaying)
@@ -289,7 +311,7 @@ class CapriMediaManager(context: Context) : CapriRuntime.MediaDelegate {
             put("confidence", if (activePlaying) 0.92 else 0.0)
             put("title", title)
             put("artist", artist)
-            put("phase", if (activePlaying) "listening" else "idle")
+            put("phase", if (enabled) "listening" else "off")
             put("trackCount", tracksCache.size)
         }
     }

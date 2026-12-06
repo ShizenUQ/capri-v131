@@ -27,6 +27,17 @@ class CapriBrainClient(private val prefs: CapriPrefsStore) {
         .build()
 
     private val jsonMediaType = "application/json; charset=utf-8".toMediaType()
+    @Volatile
+    private var activeChatCall: okhttp3.Call? = null
+
+    fun cancelActiveRequest() {
+        try {
+            activeChatCall?.cancel()
+        } catch (_: Throwable) {
+        } finally {
+            activeChatCall = null
+        }
+    }
 
     suspend fun fetchModels(rawBaseUrl: String, apiKey: String, provider: String = "custom"): List<String> =
         withContext(Dispatchers.IO) {
@@ -158,8 +169,10 @@ class CapriBrainClient(private val prefs: CapriPrefsStore) {
             .post(payload.toString().toRequestBody(jsonMediaType))
         applyAuthHeaders(req, baseUrl, apiKey, provider)
 
+        val call = chatHttpClient.newCall(req.build())
+        activeChatCall = call
         try {
-            chatHttpClient.newCall(req.build()).execute().use { resp ->
+            call.execute().use { resp ->
                 if (!resp.isSuccessful) {
                     val err = resp.body?.string() ?: ""
                     onError("Brain API error ${resp.code}: ${extractErrorMessage(err)}")
@@ -209,7 +222,11 @@ class CapriBrainClient(private val prefs: CapriPrefsStore) {
                 onComplete(accumulated.toString())
             }
         } catch (t: Throwable) {
-            onError(t.message ?: "Network error contacting Brain API")
+            if (!call.isCanceled()) {
+                onError(t.message ?: "Network error contacting Brain API")
+            }
+        } finally {
+            if (activeChatCall === call) activeChatCall = null
         }
     }
 
@@ -307,6 +324,39 @@ class CapriBrainClient(private val prefs: CapriPrefsStore) {
         return sb.toString()
     }
 
+    suspend fun askPrivateChat(userText: String, allowApi: Boolean): String =
+        withContext(Dispatchers.IO) {
+            if (!allowApi) {
+                return@withContext "Private offline mode is active. Check 'Allow this private request to use the selected external API' to talk with Cloud API privately without saving to ordinary chat history."
+            }
+            val active = prefs.getActiveInferenceConnection()
+                ?: return@withContext "No Cloud Brain API configured."
+            val apiKey = prefs.getApiKey(active.optString("id"))
+            if (apiKey.isBlank()) return@withContext "API key is empty."
+            val provider = active.optString("provider", "gemini")
+            val baseUrl = normalizeBaseUrl(active.optString("baseUrl"))
+            val model = active.optString("model", CapriPrefsStore.defaultModelForProvider(provider))
+            val messages = JSONArray().apply {
+                put(JSONObject().put("role", "system").put("content", "You are Capri in a private ephemeral conversation. Do not assume shared chat history."))
+                put(JSONObject().put("role", "user").put("content", userText))
+            }
+            val payload = JSONObject().apply {
+                put("model", model)
+                put("messages", messages)
+            }
+            val req = Request.Builder()
+                .url(buildEndpoint(baseUrl, "/chat/completions"))
+                .post(payload.toString().toRequestBody(jsonMediaType))
+            applyAuthHeaders(req, baseUrl, apiKey, provider)
+            chatHttpClient.newCall(req.build()).execute().use { resp ->
+                val raw = resp.body?.string() ?: ""
+                if (!resp.isSuccessful) {
+                    throw IllegalStateException("API error ${resp.code}: ${extractErrorMessage(raw)}")
+                }
+                extractFullReply(raw).ifBlank { "..." }
+            }
+        }
+
     private fun buildConversationMessages(
         userText: String,
         attachmentsBase64: List<String>,
@@ -317,7 +367,16 @@ class CapriBrainClient(private val prefs: CapriPrefsStore) {
 
         val history = prefs.getMessages()
         val start = maxOf(0, history.length() - 16)
-        for (i in start until history.length()) {
+        var end = history.length()
+        if (end > start) {
+            val last = history.optJSONObject(end - 1)
+            val lastRole = last?.optString("role", "")
+            val lastTxt = last?.optString("content", last.optString("text", ""))?.trim() ?: ""
+            if (lastRole == "user" && lastTxt == userText.trim()) {
+                end -= 1
+            }
+        }
+        for (i in start until end) {
             val m = history.optJSONObject(i) ?: continue
             val role = m.optString("role", "user")
             val txt = m.optString("content", m.optString("text", ""))

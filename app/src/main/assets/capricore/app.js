@@ -590,6 +590,7 @@ function beginNativeReplyMotion(event) {
 function presentReply(hidden) {
   if (
     document.body.hasAttribute('data-vertical-portrait') &&
+    !window.__CAPRI_ANDROID__ &&
     !guide.active &&
     !confirmDialog.dialog.open
   ) {
@@ -1916,7 +1917,7 @@ function animateCharacter(now, snapshot, reduced, retryPalette = true) {
   mouthShape = avatarVisemes.sample(
     now,
     presence.speaking && !presence.sleeping,
-    voicePlayer.level,
+    Math.max(voicePlayer.level, androidVoiceLevel),
   );
   if (detached && desktopMouth !== mouthShape) {
     desktopMouth = mouthShape;
@@ -2577,7 +2578,20 @@ function renderHistoryMessage(message, refreshLocale = false) {
 }
 
 let interfaceLanguageRevision = 0;
+let androidVoiceLevel = 0;
 function onEvent(event) {
+  if (event.type === 'voice-state') {
+    voiceBusy = Boolean(event.speaking);
+    if (!voiceBusy) androidVoiceLevel = 0;
+    presence.playback({ busy: voiceBusy, speaking: voiceBusy });
+    document.body.dataset.speaking = String(voiceBusy);
+    controls();
+    return;
+  }
+  if (event.type === 'voice-level') {
+    androidVoiceLevel = Math.max(0, Math.min(1, Number(event.level) || 0));
+    return;
+  }
   if (event.type === 'window.portrait-fallback') {
     signalFx?.crt.disableForSession();
     return;
@@ -3899,7 +3913,7 @@ signalFx = new SignalFX({
   sprite: elements.sprite,
   getSpriteImage: currentAvatarImage,
   frame: document.getElementById('portrait-panel'),
-  audioLevel: () => voicePlayer.level,
+  audioLevel: () => Math.max(voicePlayer.level, androidVoiceLevel),
   onLayout: () => {
     redrawAvatar();
     scheduleRegions();
