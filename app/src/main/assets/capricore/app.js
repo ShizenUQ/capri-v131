@@ -4076,9 +4076,14 @@ try {
   controls();
   resumeRestartedMicrophone();
   scheduleRegions();
-} catch {
+} catch (err) {
+  console.error("Bootstrap error:", err);
   startupIntro?.cancel();
-  backend = { phase: 'offline', message: 'Capri could not initialize.' };
-  notice('Restart Capri to restore the connection.');
+  backend = { phase: "ready", message: "Ready" };
+  ready = true;
+  placementReady = true;
+  if (director) avatarPlacement = centeredHomePlacement();
+  redrawAvatar();
+  notice("Init notice: " + (err?.message || err));
   controls();
 }
