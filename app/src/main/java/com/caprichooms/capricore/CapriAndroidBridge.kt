@@ -980,7 +980,7 @@ class CapriAndroidBridge(
                 put("offerBeginnerGuide", !prefs.isStartupIntroShown())
             }
             put("companion", prefs.getCompanionSettings())
-            put("startup", JSONObject().put("phase", "ready").put("ready", true))
+            put("startup", JSONObject().put("phase", "ready").put("ready", true).put("finished", true).put("stages", JSONArray()))
             put("backend", JSONObject().put("phase", "ready").put("ready", true).put("message", "Ready"))
             put("power", JSONObject().put("phase", "awake"))
             put("warning", JSONObject.NULL)
