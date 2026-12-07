@@ -3949,6 +3949,9 @@ window.addEventListener(
 
 try {
   const snapshot = await api.bootstrap();
+  snapshot.messages = Array.isArray(snapshot.messages) ? snapshot.messages : [];
+  snapshot.avatars = Array.isArray(snapshot.avatars) ? snapshot.avatars : [];
+  if (snapshot.animation && !Array.isArray(snapshot.animation.frames)) snapshot.animation = null;
   if (snapshot.portraitFallback) signalFx.crt.disableForSession();
   cameraPublisher.setState(snapshot.callCamera);
   await prepareInterfaceLocale(snapshot.languages.interface);
@@ -4084,6 +4087,7 @@ try {
   placementReady = true;
   if (director) avatarPlacement = centeredHomePlacement();
   redrawAvatar();
-  notice("Init notice: " + (err?.message || err));
+  presence?.reveal?.();
+  notice("Init notice: " + (err?.stack?.split("\n").slice(0,2).join(" | ") || err?.message || err));
   controls();
 }

@@ -973,7 +973,7 @@ class CapriAndroidBridge(
             put("modelIdlePolicy", JSONObject().put("unloadMinutes", 0))
             put("modelMemory", JSONObject().put("usedPercent", 0))
             put("updates", buildUpdatesStatus())
-            if (role == "companion") {
+            if (role != "settings") {
                 put("messages", prefs.getMessages())
                 put("offerPatchNotes", false)
                 put("portraitFallback", false)
