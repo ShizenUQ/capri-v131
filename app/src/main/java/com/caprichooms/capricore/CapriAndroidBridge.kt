@@ -42,7 +42,7 @@ class CapriAndroidBridge(
     private fun getRuntimeCatalog(): JSONObject {
         runtimeCatalogCache?.let { return it }
         val parsed = try {
-            val raw = context.assets.open("capricore/runtime-catalog.json").bufferedReader().use { it.readText() }
+            val raw = context.assets.open("capricore/runtime-catalog.json").bufferedReader().use { it.readText() }.replace("capri://desktop/", "https://appassets.androidplatform.net/assets/capricore/")
             JSONObject(raw)
         } catch (_: Throwable) {
             JSONObject()

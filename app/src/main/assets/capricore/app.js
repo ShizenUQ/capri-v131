@@ -1837,9 +1837,10 @@ async function showAvatar(selection) {
       );
     }
     if (presence.expanded) presence.burst();
-  } catch {
+  } catch (err) {
     if (selection.revision !== avatarRevision) return;
-    notice('An expression could not be loaded. Keeping the current sprite.');
+    console.error("showAvatar failed:", err);
+    notice("Expression error: " + (err?.message || err));
     if (elements.sprite.dataset.avatar !== sprite.id && !reportedImageFailures.has(sprite.id)) {
       reportedImageFailures.add(sprite.id);
       api.avatarFailed({ id: sprite.id, revision: selection.revision }).catch(() => {});
