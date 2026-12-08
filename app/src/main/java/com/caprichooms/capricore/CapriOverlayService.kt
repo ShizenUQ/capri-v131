@@ -897,6 +897,14 @@ class CapriOverlayService : Service(), CapriRuntime.OverlayDelegate, CapriVoiceE
                 return exp
             }
             if ((poseId == "neutral" || poseId == "pose-sit-edge") && now < blinkUntil) return "idle-blink_closed"
+            if (speaking && !musicPlaying && (poseId == "neutral" || poseId == "happy")) {
+                return when {
+                    voiceRms > 0.62f -> "idle-mouth_wide"
+                    voiceRms > 0.34f -> "idle-mouth_round"
+                    voiceRms > 0.12f -> "idle-mouth_small"
+                    else -> poseId
+                }
+            }
             return poseId
         }
 
@@ -916,19 +924,6 @@ class CapriOverlayService : Service(), CapriRuntime.OverlayDelegate, CapriVoiceE
             canvas.save()
             canvas.translate(0f, bobY)
             canvas.drawBitmap(bmp, null, RectF(left, top, left + drawW, top + drawH), paint)
-
-            // Animated jaw-aligned mouth lip-sync across standing & perched poses
-            if (speaking && voiceRms > 0.05f) {
-                val mouthCx = width * 0.5f
-                val mouthCy = when (poseId) {
-                    "pose-ceiling" -> height * 0.34f
-                    "pose-sit-floor", "pose-crouch" -> height * 0.36f
-                    else -> height * 0.25f
-                }
-                val rx = dp(4) + voiceRms * dp(4)
-                val ry = dp(2) + voiceRms * dp(5)
-                canvas.drawOval(RectF(mouthCx - rx, mouthCy - ry, mouthCx + rx, mouthCy + ry), mouthPaint)
-            }
 
             // Headpat heart burst particles
             if (headpatUntil > now) {
