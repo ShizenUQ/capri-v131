@@ -199,11 +199,12 @@ class CapriPrefsStore(context: Context) {
             }
             sanitized.put(copy)
         }
-        val activeHasKey = activeId.isNotEmpty() && getApiKey(activeId).isNotEmpty()
+        val resolvedId = active?.optString("id", "") ?: ""
+        val activeHasKey = resolvedId.isNotEmpty() val activeHasKey = activeId.isNotEmpty() && getApiKey(activeId).isNotEmpty()val activeHasKey = activeId.isNotEmpty() && getApiKey(activeId).isNotEmpty() getApiKey(resolvedId).isNotEmpty()
         return JSONObject().apply {
             put("profiles", sanitized)
             put("connections", sanitized)
-            put("activeId", activeId)
+            put("activeId", resolvedId)
             put("remote", active != null && activeHasKey)
             put("setupRequired", active == null || !activeHasKey)
             put("secureStorage", true)

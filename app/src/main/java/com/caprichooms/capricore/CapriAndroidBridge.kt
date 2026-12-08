@@ -971,7 +971,7 @@ class CapriAndroidBridge(
             put("spotify", JSONObject().put("enabled", true).put("prepared", true).put("phase", "idle").put("connection", "connected"))
             put("models", buildModelStatus())
             put("modelIdlePolicy", JSONObject().put("unloadMinutes", 0))
-            put("modelMemory", JSONObject().put("usedPercent", 0))
+            put("modelMemory", "ready")
             put("updates", buildUpdatesStatus())
             if (role != "settings") {
                 put("messages", prefs.getMessages())
