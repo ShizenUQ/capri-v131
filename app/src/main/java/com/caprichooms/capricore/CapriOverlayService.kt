@@ -47,6 +47,7 @@ import org.json.JSONObject
 import java.util.UUID
 import kotlin.math.abs
 import kotlin.math.cos
+import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
 import kotlin.random.Random
@@ -63,6 +64,12 @@ class CapriOverlayService : Service(), CapriRuntime.OverlayDelegate, CapriVoiceE
 
         private const val CHANNEL_ID = "capri_overlay_channel"
         private const val NOTIF_ID = 1331
+
+        // Standing-sprite face geometry from avatar-face-rig.mjs / avatar-mouth.mjs (1254px source art).
+        private const val SPRITE_SOURCE_SIZE = 1254f
+        private const val SPRITE_JAW_X = 634f
+        private const val SPRITE_JAW_Y = 426f
+        private const val SPRITE_MOUTH_DEGREES = -20.9f
     }
 
     private lateinit var windowManager: WindowManager
@@ -523,6 +530,7 @@ class CapriOverlayService : Service(), CapriRuntime.OverlayDelegate, CapriVoiceE
             CapriRuntime.voice.resetPipeline()
             CapriRuntime.brain.streamChat(
                 userText = userText,
+                onMood = { mood -> CapriRuntime.applyMood(mood) },
                 onDelta = { delta -> CapriRuntime.voice.pushStreamToken(delta) },
                 onComplete = { full ->
                     CapriRuntime.voice.flushStreamPipeline()
@@ -809,10 +817,29 @@ class CapriOverlayService : Service(), CapriRuntime.OverlayDelegate, CapriVoiceE
     private inner class CapriOverlaySpriteView(context: Context) : View(context) {
         private val bitmapCache = object : LruCache<String, Bitmap>(16) {}
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-        private val mouthPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#FF7E9D")
+        // Layered speech mouth: the active expression sprite stays the base; these paint only the jaw.
+        private val jawPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#07060B") // same jaw colour the PC face rig erases to
             style = Paint.Style.FILL
         }
+        private val mouthFillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.WHITE
+            style = Paint.Style.FILL
+        }
+        private val mouthLinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.WHITE
+            style = Paint.Style.STROKE
+            strokeWidth = 2.4f
+            strokeCap = Paint.Cap.BUTT
+            strokeJoin = Paint.Join.MITER
+            strokeMiter = 5f
+        }
+        private val teethPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#07060B")
+            style = Paint.Style.STROKE
+            strokeWidth = 1.5f
+        }
+        private val mouthPath = Path()
         private val heartPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.parseColor("#FF4F87")
             style = Paint.Style.FILL
@@ -823,6 +850,10 @@ class CapriOverlayService : Service(), CapriRuntime.OverlayDelegate, CapriVoiceE
         private var expressionUntil = 0L
         private var speaking = false
         private var voiceRms = 0f
+        private var currentMood = "neutral"
+        private var visemeShape = 0 // 0 closed, 1 small, 2 round, 3 wide
+        private var visemeAt = 0L
+        private var visemeLevel = 0f
         private var musicPlaying = false
         private var headpatUntil = 0L
         private var heartOriginX = 0f
@@ -863,12 +894,22 @@ class CapriOverlayService : Service(), CapriRuntime.OverlayDelegate, CapriVoiceE
 
         fun setExpressionOverride(id: String) {
             expressionOverride = id
-            expressionUntil = System.currentTimeMillis() + 6500L
+            currentMood = id
+            expressionUntil = System.currentTimeMillis() + 8000L
             invalidate()
         }
 
         fun setSpeaking(s: Boolean) {
+            if (speaking && !s && expressionOverride != null) {
+                // Let the mood linger a moment after the last word instead of snapping back to neutral.
+                expressionUntil = max(expressionUntil, System.currentTimeMillis() + 4500L)
+            }
             speaking = s
+            if (!s) {
+                visemeShape = 0
+                visemeLevel = 0f
+                visemeAt = 0L
+            }
             invalidate()
         }
 
@@ -893,21 +934,112 @@ class CapriOverlayService : Service(), CapriRuntime.OverlayDelegate, CapriVoiceE
 
         private fun resolveActiveFrameId(): String {
             val now = System.currentTimeMillis()
+            val standing = poseId == "neutral" || poseId == "pose-sit-edge"
             if (headpatUntil > now && !poseId.startsWith("pose-") && !poseId.startsWith("music-")) return "idle-laughing"
-            val exp = expressionOverride
-            if (exp != null && now < expressionUntil && (poseId == "neutral" || poseId == "pose-sit-edge")) {
-                return exp
+            var exp = expressionOverride
+            if (exp != null && !speaking && now >= expressionUntil) {
+                // Mood expired and she is silent: drop it so a later mood-less line (e.g. "Opening Spotify")
+                // cannot resurrect a stale expression or mouth-corner bias.
+                expressionOverride = null
+                currentMood = "neutral"
+                exp = null
             }
-            if ((poseId == "neutral" || poseId == "pose-sit-edge") && now < blinkUntil) return "idle-blink_closed"
-            if (speaking && !musicPlaying && !poseId.startsWith("pose-") && !poseId.startsWith("music-")) {
-                return when {
-                    voiceRms > 0.075f -> "idle-mouth_wide"
-                    voiceRms > 0.030f -> "idle-mouth_round"
-                    voiceRms > 0.006f -> "idle-mouth_small"
-                    else -> poseId
+            // The expression sprite stays the base for the whole time she talks. Speech only adds a mouth layer
+            // on top (see drawSpeechMouth); it never swaps in an idle-mouth_* sprite, which would replace her
+            // whole body and wipe out annoyed / smirk / concerned.
+            if (exp != null && standing && (speaking || now < expressionUntil)) return exp
+            if (standing && now < blinkUntil) return "idle-blink_closed"
+            return poseId
+        }
+
+        /** Same hysteresis and 90 ms clock as AvatarVisemes in avatar-mouth.mjs, so overlay == WebView == PC. */
+        private fun sampleViseme(now: Long): Int {
+            val amplitude = voiceRms
+            if (!speaking || amplitude < 0.006f) {
+                visemeAt = 0L
+                visemeLevel = 0f
+                visemeShape = 0
+                return 0
+            }
+            if (now - visemeAt < 90L) return visemeShape
+            visemeAt = now
+            visemeLevel = visemeLevel * 0.25f + amplitude * 0.75f
+            val previous = visemeShape
+            visemeShape = when {
+                visemeLevel > (if (previous == 3) 0.055f else 0.075f) -> 3
+                visemeLevel > (if (previous == 2) 0.022f else 0.03f) -> 2
+                else -> 1
+            }
+            return visemeShape
+        }
+
+        /** Mouth-corner lift (left, right) in source pixels per mood; positive raises the corner. */
+        private fun moodCornerLift(mood: String): FloatArray = when (mood) {
+            "happy" -> floatArrayOf(2.5f, 2.5f)
+            "flirty" -> floatArrayOf(0.5f, 3.5f)
+            "smirk" -> floatArrayOf(-0.5f, 4f)
+            "annoyed" -> floatArrayOf(-3f, -3f)
+            "concerned" -> floatArrayOf(-2f, -2f)
+            "skeptical" -> floatArrayOf(-1.5f, 1.5f)
+            "sleepy" -> floatArrayOf(-1f, -1f)
+            else -> floatArrayOf(0f, 0f)
+        }
+
+        /**
+         * Draws Capri's cyberpunk speech mouth over the jaw of whatever expression sprite is showing.
+         * Geometry is the PC rig's: jaw anchor (634, 426) in the 1254px source, mouth axis rotated -20.9deg
+         * (mouthOnJaw: x' = 634 + 0.934x + 0.357y, y' = 426 - 0.357x + 0.934y). [k] = screen px per source px.
+         */
+        private fun drawSpeechMouth(canvas: Canvas, left: Float, top: Float, k: Float, shape: Int) {
+            val lift = moodCornerLift(currentMood)
+            val lL = lift[0]
+            val lR = lift[1]
+            canvas.save()
+            canvas.translate(left + SPRITE_JAW_X * k, top + SPRITE_JAW_Y * k)
+            canvas.rotate(SPRITE_MOUTH_DEGREES)
+            canvas.scale(k, k)
+
+            // 1) cover the baked mouth so the old one never shows through the new shape
+            canvas.drawRoundRect(-26f, -10f, 26f, 22f, 7f, 7f, jawPaint)
+
+            // 2) the shape itself, in jaw-local units
+            mouthPath.reset()
+            when (shape) {
+                1 -> { // small: compact hexagonal opening
+                    mouthPath.moveTo(-8.5f, -lL * 0.6f)
+                    mouthPath.lineTo(-4.5f, -3.4f)
+                    mouthPath.lineTo(4.5f, -3.4f)
+                    mouthPath.lineTo(8.5f, -lR * 0.6f)
+                    mouthPath.lineTo(4.5f, 4.4f)
+                    mouthPath.lineTo(-4.5f, 4.4f)
+                    mouthPath.close()
+                    canvas.drawPath(mouthPath, mouthFillPaint)
+                }
+                2 -> { // round: vertical oval
+                    canvas.drawOval(-6.5f, -5.5f, 6.5f, 13f, mouthFillPaint)
+                }
+                3 -> { // wide: chamfered grin with a teeth line
+                    mouthPath.moveTo(-19f, -3f - lL)
+                    mouthPath.lineTo(-11f, -5.5f)
+                    mouthPath.lineTo(11f, -5.5f)
+                    mouthPath.lineTo(19f, -3f - lR)
+                    mouthPath.lineTo(13f, 5.5f)
+                    mouthPath.lineTo(6f, 10.5f)
+                    mouthPath.lineTo(-6f, 10.5f)
+                    mouthPath.lineTo(-13f, 5.5f)
+                    mouthPath.close()
+                    canvas.drawPath(mouthPath, mouthFillPaint)
+                    canvas.drawLine(-15f, 1.8f, 15f, 1.8f, teethPaint)
+                }
+                else -> { // closed: sharp mood-aware line
+                    mouthPath.moveTo(-14f, -lL)
+                    mouthPath.lineTo(-6f, 1f)
+                    mouthPath.lineTo(6f, 1f)
+                    mouthPath.lineTo(14f, -lR)
+                    canvas.drawPath(mouthPath, mouthLinePaint)
                 }
             }
-            return poseId
+            canvas.restore()
         }
 
         override fun onDraw(canvas: Canvas) {
@@ -926,6 +1058,13 @@ class CapriOverlayService : Service(), CapriRuntime.OverlayDelegate, CapriVoiceE
             canvas.save()
             canvas.translate(0f, bobY)
             canvas.drawBitmap(bmp, null, RectF(left, top, left + drawW, top + drawH), paint)
+
+            // Layered speech mouth over the expression sprite (never a neutral sprite swap)
+            if (speaking && !musicPlaying && poseId == "neutral" &&
+                headpatUntil <= now && frameId != "idle-laughing" && frameId != "idle-blink_closed"
+            ) {
+                drawSpeechMouth(canvas, left, top, drawW / SPRITE_SOURCE_SIZE, sampleViseme(now))
+            }
 
             // Headpat heart burst particles
             if (headpatUntil > now) {

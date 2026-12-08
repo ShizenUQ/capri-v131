@@ -6,8 +6,10 @@ import android.media.AudioFormat
 import android.media.AudioManager
 import android.media.AudioTrack
 import android.media.MediaPlayer
+import android.media.audiofx.Visualizer
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import kotlinx.coroutines.CompletableDeferred
@@ -32,7 +34,10 @@ import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.TimeUnit
 import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.max
+import kotlin.math.pow
 import kotlin.math.sin
+import kotlin.math.sqrt
 import kotlin.random.Random
 
 class CapriVoiceEngine(
@@ -396,17 +401,18 @@ class CapriVoiceEngine(
     private suspend fun playAudioFileBlocking(file: File) {
         val done = CompletableDeferred<Unit>()
         val volume = prefs.getVoiceVolume().toFloat()
-        var audioStarted = false
+        val lipSync = LipSyncMeter()
+        // ~30 Hz mouth clock. Targets come from the real waveform (Visualizer); the ticker only smooths them
+        // (instant attack, quick release) so the mouth snaps open on vowels and closes between words.
         val meterJob = scope.launch {
-            var phase = 0f
+            var level = 0f
             while (isActive && !done.isCompleted) {
-                if (audioStarted) {
-                    phase += 0.72f
-                    val gate = abs(sin(phase * 0.43f))
-                    val env = if (gate < 0.22f) 0.002f else (0.008f + 0.115f * abs(sin(phase)) * gate + Random.nextFloat() * 0.025f).coerceIn(0.002f, 0.14f)
-                    notifyVoiceLevel(env)
+                if (lipSync.playing) {
+                    val target = lipSync.currentTarget(SystemClock.elapsedRealtime())
+                    level += (target - level) * (if (target > level) 0.85f else 0.45f)
+                    notifyVoiceLevel(level.coerceIn(LipSyncMeter.LEVEL_MIN, LipSyncMeter.LEVEL_MAX))
                 }
-                delay(45)
+                delay(33)
             }
         }
         mainHandler.post {
@@ -421,12 +427,14 @@ class CapriVoiceEngine(
                     setDataSource(file.absolutePath)
                     setVolume(volume, volume)
                     setOnPreparedListener {
-                        audioStarted = true
+                        lipSync.attach(it.audioSessionId)
+                        lipSync.playing = true
                         setSpeakingState(true)
                         it.start()
                     }
                     setOnCompletionListener {
-                        audioStarted = false
+                        lipSync.playing = false
+                        lipSync.release()
                         setSpeakingState(false)
                         notifyVoiceLevel(0f)
                         try { it.release() } catch (_: Throwable) {}
@@ -434,6 +442,8 @@ class CapriVoiceEngine(
                         done.complete(Unit)
                     }
                     setOnErrorListener { player, _, _ ->
+                        lipSync.playing = false
+                        lipSync.release()
                         try { player.release() } catch (_: Throwable) {}
                         if (currentPlayer === player) currentPlayer = null
                         done.complete(Unit)
@@ -443,6 +453,7 @@ class CapriVoiceEngine(
                 }
                 currentPlayer = mp
             } catch (_: Throwable) {
+                lipSync.release()
                 done.complete(Unit)
             }
         }
@@ -450,7 +461,123 @@ class CapriVoiceEngine(
             done.await()
         } finally {
             meterJob.cancel()
+            lipSync.playing = false
+            // Covers normal completion, errors and cancellation (stopAll / new reply): never leak a Visualizer.
+            mainHandler.post { lipSync.release() }
             notifyVoiceLevel(0f)
+        }
+    }
+
+    /**
+     * Turns the MediaPlayer's real output into mouth levels in the 0.002..0.14 range that AvatarVisemes expects
+     * (closed < 0.006, small, round > 0.03, wide > 0.075).
+     *
+     * Primary source is android.media.audiofx.Visualizer attached to the player's audio session (needs the
+     * RECORD_AUDIO permission, already declared). If the Visualizer cannot be created, or it never reports any
+     * signal, [currentTarget] falls back to a syllable-pulse envelope with exponential decay instead of
+     * freezing her mouth.
+     */
+    private class LipSyncMeter {
+        @Volatile var playing = false
+        @Volatile private var visualizerActive = false
+        @Volatile private var signalSeen = false
+        @Volatile private var closed = false
+        @Volatile private var target = LEVEL_MIN
+        private var visualizer: Visualizer? = null
+        private var agcPeak = 0.12f
+        private var startedAt = 0L
+
+        // synthetic fallback state
+        private var nextPulseAt = 0L
+        private var pulse = 0f
+
+        /** Must run on a thread with a Looper (main): Visualizer callbacks are delivered on that thread. */
+        @Synchronized
+        fun attach(audioSessionId: Int) {
+            if (closed) return
+            releaseVisualizerLocked()
+            try {
+                val v = Visualizer(audioSessionId)
+                val range = Visualizer.getCaptureSizeRange()
+                v.setCaptureSize(range[1].coerceAtMost(1024).coerceAtLeast(range[0]))
+                // milliHertz; devices cap this (often 20 Hz). The ticker upsamples to ~30 Hz.
+                val rate = minOf(40_000, Visualizer.getMaxCaptureRate())
+                v.setDataCaptureListener(object : Visualizer.OnDataCaptureListener {
+                    override fun onWaveFormDataCapture(vis: Visualizer?, waveform: ByteArray?, samplingRate: Int) {
+                        onWaveform(waveform)
+                    }
+
+                    override fun onFftDataCapture(vis: Visualizer?, fft: ByteArray?, samplingRate: Int) {}
+                }, rate, true, false)
+                v.setEnabled(true)
+                visualizer = v
+                visualizerActive = true
+                startedAt = SystemClock.elapsedRealtime()
+            } catch (_: Throwable) {
+                // Missing permission, effect library unavailable, session not supported, ...
+                releaseVisualizerLocked()
+                visualizerActive = false
+            }
+        }
+
+        @Synchronized
+        fun release() {
+            closed = true
+            releaseVisualizerLocked()
+        }
+
+        private fun releaseVisualizerLocked() {
+            val v = visualizer ?: return
+            visualizer = null
+            visualizerActive = false
+            try { v.setEnabled(false) } catch (_: Throwable) {}
+            try { v.setDataCaptureListener(null, 0, false, false) } catch (_: Throwable) {}
+            try { v.release() } catch (_: Throwable) {}
+        }
+
+        private fun onWaveform(w: ByteArray?) {
+            if (w == null || w.isEmpty()) return
+            // Visualizer waveform = unsigned 8-bit PCM centred on 128: rms = sqrt(mean(sample^2)).
+            var sum = 0.0
+            for (b in w) {
+                val sample = ((b.toInt() and 0xFF) - 128) / 128f
+                sum += sample * sample
+            }
+            val rms = sqrt(sum / w.size).toFloat()
+            if (rms > SIGNAL_EPSILON) signalSeen = true
+            target = levelFromRms(rms)
+        }
+
+        /** Adaptive gain, so quiet and loud voices both use the full closed..wide range. */
+        private fun levelFromRms(rms: Float): Float {
+            agcPeak = max(agcPeak * 0.985f, rms).coerceAtLeast(0.08f)
+            val gate = 0.012f
+            val t = ((rms - gate) / (agcPeak - gate)).coerceIn(0f, 1f).pow(0.85f)
+            return (LEVEL_MIN + t * (LEVEL_MAX - LEVEL_MIN)).coerceIn(LEVEL_MIN, LEVEL_MAX)
+        }
+
+        fun currentTarget(nowMs: Long): Float {
+            val realSignalExpected = visualizerActive &&
+                (signalSeen || nowMs - startedAt < SIGNAL_GRACE_MS)
+            return if (realSignalExpected) target else fallbackTarget(nowMs)
+        }
+
+        /** Syllable pulses (with occasional pauses) and exponential decay between them. */
+        fun fallbackTarget(nowMs: Long): Float {
+            if (nowMs >= nextPulseAt) {
+                pulse = if (Random.nextFloat() < 0.12f) 0f else 0.35f + Random.nextFloat() * 0.65f
+                nextPulseAt = nowMs + 110L + Random.nextLong(120L)
+            } else {
+                pulse *= 0.86f
+            }
+            return LEVEL_MIN + pulse * (LEVEL_MAX - LEVEL_MIN)
+        }
+
+        companion object {
+            const val LEVEL_MIN = 0.002f
+            const val LEVEL_MAX = 0.14f
+            private const val SIGNAL_EPSILON = 0.0008f
+            private const val SIGNAL_GRACE_MS = 900L
         }
     }
 
@@ -486,10 +613,13 @@ class CapriVoiceEngine(
     private fun startSyntheticVoiceMeter() {
         synthMeterActive = true
         scope.launch {
-            var t = 0f
+            // Android system TTS exposes no waveform, so this stays a pulse envelope (now in the 0.002..0.14
+            // range AvatarVisemes expects instead of the old 0.05..1.0 that pinned her mouth wide open).
+            val envelope = LipSyncMeter()
+            var level = 0f
             while (isActive && synthMeterActive) {
-                t += 0.5f
-                val level = (0.25f + 0.55f * abs(sin(t)) + Random.nextFloat() * 0.15f).coerceIn(0.05f, 1f)
+                val target = envelope.fallbackTarget(SystemClock.elapsedRealtime())
+                level += (target - level) * (if (target > level) 0.85f else 0.45f)
                 notifyVoiceLevel(level)
                 delay(45)
             }

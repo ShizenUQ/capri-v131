@@ -101,6 +101,18 @@ object CapriRuntime {
         initialized = true
     }
 
+    /**
+     * Applies a conversational mood everywhere at once: persists it as the avatar selection, tells the WebView
+     * (`avatar.selection`) and the floating overlay, so her face matches her tone before speech begins.
+     */
+    fun applyMood(rawMood: String?) {
+        if (!initialized) return
+        val mood = CapriMood.normalize(rawMood) ?: CapriMood.FALLBACK
+        val selection = prefs.setAvatarSelection(mood)
+        emitEvent(JSONObject().put("type", "avatar.selection").put("selection", selection))
+        overlayDelegate?.setExpression(mood)
+    }
+
     fun addEventListener(listener: (JSONObject) -> Unit) {
         eventListeners.addIfAbsent(listener)
     }

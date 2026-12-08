@@ -654,6 +654,7 @@ class CapriAndroidBridge(
         CapriRuntime.brain.streamChat(
             userText = userText.ifBlank { "Describe this image." },
             attachmentsBase64 = attachments,
+            onMood = { mood -> CapriRuntime.applyMood(mood) },
             onDelta = { delta ->
                 CapriRuntime.voice.pushStreamToken(delta)
                 CapriRuntime.emitEvent(JSONObject().apply {
@@ -666,9 +667,6 @@ class CapriAndroidBridge(
                 CapriRuntime.voice.flushStreamPipeline()
                 val text = full.ifBlank { "..." }
                 val stored = prefs.appendMessage("assistant", text, id = assistantId, status = "completed")
-                val replySel = prefs.setAvatarSelection("happy")
-                CapriRuntime.emitEvent(JSONObject().put("type", "avatar.selection").put("selection", replySel))
-                CapriRuntime.overlayDelegate?.setExpression("happy")
                 CapriRuntime.overlayDelegate?.showFloatingReply(text)
                 CapriRuntime.emitEvent(JSONObject().apply {
                     put("type", "turn.completed")
@@ -735,6 +733,7 @@ class CapriAndroidBridge(
             CapriRuntime.voice.resetPipeline()
             CapriRuntime.brain.streamChat(
                 userText = prompt,
+                onMood = { mood -> CapriRuntime.applyMood(mood) },
                 onDelta = { d ->
                     CapriRuntime.voice.pushStreamToken(d)
                     CapriRuntime.emitEvent(JSONObject().apply {

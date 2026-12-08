@@ -133,7 +133,8 @@ class CapriBrainClient(private val prefs: CapriPrefsStore) {
         attachmentsBase64: List<String> = emptyList(),
         onDelta: (String) -> Unit,
         onComplete: (String) -> Unit,
-        onError: (String) -> Unit
+        onError: (String) -> Unit,
+        onMood: (String) -> Unit = {}
     ) = withContext(Dispatchers.IO) {
         val active = prefs.getActiveInferenceConnection()
         if (active == null) {
@@ -185,15 +186,18 @@ class CapriBrainClient(private val prefs: CapriPrefsStore) {
                 val contentType = resp.header("Content-Type") ?: ""
                 if (!contentType.contains("text/event-stream", ignoreCase = true)) {
                     val raw = body.string()
+                    val sink = CapriMood.Sink(onDelta, onMood)
                     val full = extractFullReply(raw)
                     if (full.isNotEmpty()) {
-                        onDelta(full)
+                        sink.accept(full)
                     }
-                    onComplete(full)
+                    onComplete(sink.finish())
                     return@withContext
                 }
 
-                val accumulated = StringBuilder()
+                // [MOOD: x] is parsed out of the token stream here, so the display bubbles, the overlay bubble
+                // and TTS only ever receive clean text; onMood fires before the first spoken sentence.
+                val sink = CapriMood.Sink(onDelta, onMood)
                 BufferedReader(InputStreamReader(body.byteStream(), Charsets.UTF_8)).use { reader ->
                     var line: String?
                     while (reader.readLine().also { line = it } != null) {
@@ -211,15 +215,14 @@ class CapriBrainClient(private val prefs: CapriPrefsStore) {
                                 ?: first.optJSONObject("message")?.optString("content", "")
                                 ?: ""
                             if (token.isNotEmpty()) {
-                                accumulated.append(token)
-                                onDelta(token)
+                                sink.accept(token)
                             }
                         } catch (_: Throwable) {
                             // Ignore malformed SSE chunk
                         }
                     }
                 }
-                onComplete(accumulated.toString())
+                onComplete(sink.finish())
             }
         } catch (t: Throwable) {
             if (!call.isCanceled()) {
@@ -287,7 +290,13 @@ class CapriBrainClient(private val prefs: CapriPrefsStore) {
                     if (!resp.isSuccessful) {
                         return@withContext if (aftermathContext) "[SKIP]" else "Vision error: ${resp.code}"
                     }
-                    extractFullReply(raw).ifBlank { if (aftermathContext) "[SKIP]" else "" }
+                    val (clean, mood) = CapriMood.stripAll(extractFullReply(raw))
+                    if (clean.isBlank()) {
+                        if (aftermathContext) "[SKIP]" else ""
+                    } else {
+                        if (mood != null && !clean.contains("[SKIP]")) CapriRuntime.applyMood(mood)
+                        clean
+                    }
                 }
             } catch (_: Throwable) {
                 if (aftermathContext) "[SKIP]" else "Vision request timed out."
@@ -304,6 +313,7 @@ class CapriBrainClient(private val prefs: CapriPrefsStore) {
         sb.append("You are Capri, a witty, sharp, loyal, slightly cyberpunk animated companion living on the user's Android phone.\n")
         sb.append("Keep replies natural, expressive, and conversational (1-3 crisp sentences for spoken chat unless asked for deep detail).\n")
         sb.append("Never use markdown tables or asterisks around stage actions; speak directly as Capri.\n")
+        sb.append(MOOD_PROMPT)
         if (style != "default" && style.isNotBlank()) {
             sb.append("Communication tone: $style.\n")
         }
@@ -353,7 +363,7 @@ class CapriBrainClient(private val prefs: CapriPrefsStore) {
                 if (!resp.isSuccessful) {
                     throw IllegalStateException("API error ${resp.code}: ${extractErrorMessage(raw)}")
                 }
-                extractFullReply(raw).ifBlank { "..." }
+                CapriMood.stripAll(extractFullReply(raw)).first.ifBlank { "..." }
             }
         }
 
@@ -387,7 +397,7 @@ class CapriBrainClient(private val prefs: CapriPrefsStore) {
 
         if (attachmentsBase64.isNotEmpty() && visionSupported) {
             val parts = JSONArray()
-            parts.put(JSONObject().put("type", "text").put("text", userText))
+            parts.put(JSONObject().put("type", "text").put("text", userText + MOOD_REMINDER))
             attachmentsBase64.forEach { b64 ->
                 parts.put(JSONObject().apply {
                     put("type", "image_url")
@@ -396,7 +406,7 @@ class CapriBrainClient(private val prefs: CapriPrefsStore) {
             }
             arr.put(JSONObject().put("role", "user").put("content", parts))
         } else {
-            arr.put(JSONObject().put("role", "user").put("content", userText))
+            arr.put(JSONObject().put("role", "user").put("content", userText + MOOD_REMINDER))
         }
         return arr
     }
@@ -441,6 +451,21 @@ class CapriBrainClient(private val prefs: CapriPrefsStore) {
     }
 
     companion object {
+        private val MOOD_LIST = CapriMood.ALLOWED.joinToString(", ")
+
+        /** Appended to the system prompt: makes every reply start with a hidden mood tag. */
+        private val MOOD_PROMPT =
+            "MOOD TAG (required): begin EVERY reply with exactly one hidden mood tag in this exact form: " +
+                "[MOOD: <expression>] where <expression> is exactly one of: $MOOD_LIST.\n" +
+                "Choose the expression that matches your emotional tone for that reply; it drives your face and is " +
+                "stripped before the user sees or hears anything. Put nothing before the tag, write it once, " +
+                "and never mention it. The only exception is when the instructions demand an exact literal reply " +
+                "such as [SKIP]; then reply with only that literal.\n" +
+                "Example: [MOOD: smirk] Did you really think you could slip that past a netrunner?\n"
+
+        /** Stored history has no tags, so the latest user turn carries a one-line nudge (never saved to chat). */
+        private const val MOOD_REMINDER = "\n\n(Begin your reply with a [MOOD: <expression>] tag.)"
+
         fun normalizeBaseUrl(rawUrl: String): String {
             var cleaned = rawUrl.trim().trimEnd('/')
             if (cleaned.isEmpty()) return "https://generativelanguage.googleapis.com/v1beta/openai"
