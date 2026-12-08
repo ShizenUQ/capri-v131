@@ -396,7 +396,7 @@ class CapriVoiceEngine(
     private suspend fun playAudioFileBlocking(file: File) {
         val done = CompletableDeferred<Unit>()
         val volume = prefs.getVoiceVolume().toFloat()
-        @Volatile var audioStarted = false
+        var audioStarted = false
         val meterJob = scope.launch {
             var phase = 0f
             while (isActive && !done.isCompleted) {
