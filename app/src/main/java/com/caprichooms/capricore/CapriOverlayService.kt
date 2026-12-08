@@ -783,9 +783,11 @@ class CapriOverlayService : Service(), CapriRuntime.OverlayDelegate, CapriVoiceE
 
     private fun safeRemoveView(view: View?) {
         if (view == null) return
+        try { view.visibility = View.GONE } catch (_: Throwable) {}
         try {
-            if (view.isAttachedToWindow) windowManager.removeViewImmediate(view)
+            windowManager.removeViewImmediate(view)
         } catch (_: Throwable) {
+            try { windowManager.removeView(view) } catch (_: Throwable) {}
         }
     }
 
@@ -897,7 +899,7 @@ class CapriOverlayService : Service(), CapriRuntime.OverlayDelegate, CapriVoiceE
                 return exp
             }
             if ((poseId == "neutral" || poseId == "pose-sit-edge") && now < blinkUntil) return "idle-blink_closed"
-            if (speaking && !musicPlaying && (poseId == "neutral" || poseId == "happy")) {
+            if (speaking && !musicPlaying && !poseId.startsWith("pose-") && !poseId.startsWith("music-")) {
                 return when {
                     voiceRms > 0.62f -> "idle-mouth_wide"
                     voiceRms > 0.34f -> "idle-mouth_round"

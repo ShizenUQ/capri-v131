@@ -245,7 +245,6 @@ class CapriVoiceEngine(
     private val jobFallbackTexts = java.util.concurrent.ConcurrentHashMap<Deferred<File?>, String>()
 
     private suspend fun runPlaybackLoop(sentenceQueueFallbackText: String) {
-        setSpeakingState(true)
         try {
             while (coroutineContextActive()) {
                 val nextJob: Deferred<File?> = synchronized(queueLock) {
@@ -397,12 +396,15 @@ class CapriVoiceEngine(
     private suspend fun playAudioFileBlocking(file: File) {
         val done = CompletableDeferred<Unit>()
         val volume = prefs.getVoiceVolume().toFloat()
+        @Volatile var audioStarted = false
         val meterJob = scope.launch {
             var phase = 0f
             while (isActive && !done.isCompleted) {
-                phase += 0.45f
-                val env = (0.05f + 0.85f * abs(sin(phase)) * (0.4f + 0.6f * abs(sin(phase * 0.37f))) + Random.nextFloat() * 0.15f).coerceIn(0.04f, 1f)
-                notifyVoiceLevel(env)
+                if (audioStarted) {
+                    phase += 0.72f
+                    val env = (0.04f + 0.90f * abs(sin(phase)) * (0.35f + 0.65f * abs(sin(phase * 0.41f))) + Random.nextFloat() * 0.12f).coerceIn(0.03f, 1f)
+                    notifyVoiceLevel(env)
+                }
                 delay(45)
             }
         }
@@ -417,8 +419,15 @@ class CapriVoiceEngine(
                     )
                     setDataSource(file.absolutePath)
                     setVolume(volume, volume)
-                    setOnPreparedListener { it.start() }
+                    setOnPreparedListener {
+                        audioStarted = true
+                        setSpeakingState(true)
+                        it.start()
+                    }
                     setOnCompletionListener {
+                        audioStarted = false
+                        setSpeakingState(false)
+                        notifyVoiceLevel(0f)
                         try { it.release() } catch (_: Throwable) {}
                         if (currentPlayer === it) currentPlayer = null
                         done.complete(Unit)
