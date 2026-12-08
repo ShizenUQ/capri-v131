@@ -402,7 +402,8 @@ class CapriVoiceEngine(
             while (isActive && !done.isCompleted) {
                 if (audioStarted) {
                     phase += 0.72f
-                    val env = (0.04f + 0.90f * abs(sin(phase)) * (0.35f + 0.65f * abs(sin(phase * 0.41f))) + Random.nextFloat() * 0.12f).coerceIn(0.03f, 1f)
+                    val gate = abs(sin(phase * 0.43f))
+                    val env = if (gate < 0.22f) 0.002f else (0.008f + 0.115f * abs(sin(phase)) * gate + Random.nextFloat() * 0.025f).coerceIn(0.002f, 0.14f)
                     notifyVoiceLevel(env)
                 }
                 delay(45)

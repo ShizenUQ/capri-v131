@@ -901,9 +901,9 @@ class CapriOverlayService : Service(), CapriRuntime.OverlayDelegate, CapriVoiceE
             if ((poseId == "neutral" || poseId == "pose-sit-edge") && now < blinkUntil) return "idle-blink_closed"
             if (speaking && !musicPlaying && !poseId.startsWith("pose-") && !poseId.startsWith("music-")) {
                 return when {
-                    voiceRms > 0.62f -> "idle-mouth_wide"
-                    voiceRms > 0.34f -> "idle-mouth_round"
-                    voiceRms > 0.12f -> "idle-mouth_small"
+                    voiceRms > 0.075f -> "idle-mouth_wide"
+                    voiceRms > 0.030f -> "idle-mouth_round"
+                    voiceRms > 0.006f -> "idle-mouth_small"
                     else -> poseId
                 }
             }
