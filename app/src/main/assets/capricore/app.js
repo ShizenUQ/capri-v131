@@ -1622,7 +1622,9 @@ function endSpriteDrag(event = {}) {
   const target = elements['sprite-region'];
   target.dataset.dragging = 'false';
   if (target.hasPointerCapture(gesture.pointerId)) target.releasePointerCapture(gesture.pointerId);
-  const point = click ? { x: event.clientX, y: event.clientY } : undefined;
+  const box = target.getBoundingClientRect();
+  const relY = box.height > 0 ? Math.round(((event.clientY - box.top) / box.height) * 1000) : event.clientY;
+  const point = click ? { x: event.clientX, y: relY } : undefined;
   const drop = released && gesture.moved ? { x: event.clientX, y: event.clientY } : undefined;
   if (gesture.accepted && gesture.moved) setPlacement(avatarPlacement);
   void api.endAvatarDrag({ click, point, drop }).catch(() => {});

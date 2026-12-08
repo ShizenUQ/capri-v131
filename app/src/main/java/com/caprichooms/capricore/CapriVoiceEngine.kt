@@ -401,7 +401,7 @@ class CapriVoiceEngine(
             var phase = 0f
             while (isActive && !done.isCompleted) {
                 phase += 0.45f
-                val env = (0.28f + 0.45f * abs(sin(phase)) + Random.nextFloat() * 0.2f).coerceIn(0.08f, 1f)
+                val env = (0.05f + 0.85f * abs(sin(phase)) * (0.4f + 0.6f * abs(sin(phase * 0.37f))) + Random.nextFloat() * 0.15f).coerceIn(0.04f, 1f)
                 notifyVoiceLevel(env)
                 delay(45)
             }

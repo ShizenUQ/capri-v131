@@ -265,7 +265,7 @@ class CapriAndroidBridge(
                 val pt = argObj.optJSONObject("point")
                 if (click && pt != null) {
                     CapriRuntime.voice.playWakeChime()
-                    if (pt.optDouble("y", 999.0) < 420.0) {
+                    if (pt.optDouble("y", 999.0) < 480.0) {
                         CapriRuntime.emitEvent(JSONObject().apply {
                             put("type", "avatar.headpat")
                             put("point", pt)
